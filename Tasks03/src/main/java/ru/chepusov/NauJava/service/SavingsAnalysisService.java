@@ -7,10 +7,7 @@ import ru.chepusov.NauJava.repository.AccountRepository;
 import ru.chepusov.NauJava.repository.OperationRepository;
 import ru.chepusov.NauJava.repository.UserRepository;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.*;
 
 @Service
 public class SavingsAnalysisService {
@@ -47,11 +44,12 @@ public class SavingsAnalysisService {
 
     public SavingData fillSavingData(long id, String catName) throws Exception {
         List<Account> accList = opRep.getSavingAccountsForCategory(id,catName);
+        accList.sort(Comparator.comparing(Account::getId));
         List<Double> amountList = opRep.getSavingAccountSumForCategory(id, catName);
         int n = accList.size();
         int m = amountList.size();
         if (n == m) {
-            Map<Account, Double> map = new TreeMap<>();
+            Map<Account, Double> map = new TreeMap<>(Comparator.comparing(Account::getId));
             for (int i = 0; i < accList.size(); i++) {
                 Account name = accList.get(i);
                 double summ = amountList.get(i);

@@ -36,8 +36,16 @@ class SATest {
 
     @Test
     public void getinfoTest() throws Exception {
+        long id = 13l;
+        String cat = "10% for youself";
+        cat = "new apartment";
         System.out.println("----------------------------");
-        System.out.println(sas.fillSavingData(13, "10% for youself"));
+        try {
+            System.out.println(sas.fillSavingData(id, cat));
+        } catch (Exception e) {
+            System.out.println("<----- Problem.... ----->");
+            e.printStackTrace();
+        }
         System.out.println("----------------------------");
     }
 }

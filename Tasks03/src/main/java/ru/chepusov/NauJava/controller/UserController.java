@@ -36,6 +36,5 @@ public class UserController {
     public User addUser(@RequestBody User user) {
         System.out.println("User " + user + " is saved!");
         return userRep.save(user);
-
     }
 }

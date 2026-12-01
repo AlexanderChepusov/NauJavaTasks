@@ -45,7 +45,7 @@ public class OperationWebController {
         if (id != user.getId()) {
 
             throw new AccessDeniedException("Вам недуступна данная операция");
-            }
+        }
 
 //        CompletableFuture<List<Category>> future1 = CompletableFuture.supplyAsync(() -> {
 //            // Симулируем длительную задачу
@@ -98,7 +98,7 @@ public class OperationWebController {
     }
 
     @PostMapping("/new")
-    @ResponseStatus(HttpStatus.CREATED)
+    //@ResponseStatus(HttpStatus.CREATED)
     public String addNewOperation(@AuthenticationPrincipal User user, Model model
             , @ModelAttribute Operation operation, @RequestParam String caty,
                                   @RequestParam String dt) {
@@ -142,7 +142,7 @@ public class OperationWebController {
     }
 
     @PostMapping("/newCat")
-    @ResponseStatus(HttpStatus.CREATED)
+    //@ResponseStatus(HttpStatus.CREATED)
     public String addNewCategory(@AuthenticationPrincipal User user, @RequestParam String catName, @RequestParam String percentage, @RequestParam String type) {
         Category category = dps.addNewCategory(catName, percentage, type); //new Category();
 

@@ -29,14 +29,14 @@ public interface OperationRepository extends CrudRepository<Operation, Long> {
     @Query("select distinct o.category.name from Operation o where o.user.id = :id order by o.category.name")
     List<String> getUserCategorises(@Param("id") Long id);
 
-    @Query("select distinct o.category.name from Operation o where o.user.id = :id and o.type=\"saving\" order by o.category.name")
+    @Query("select distinct o.category.name from Operation o where o.user.id = :id and o.type='saving' order by o.category.name")
     List<String> getUserSavingCategorises(@Param("id") Long id);
 
-    @Query("select distinct o.account from Operation o where o.user.id = :id and o.type=\"saving\" and o.category.name = :cat order by o.account.id")
-    List<Account> getSavingAccountsForCategory (@Param("id") Long id, @Param("id") String cat);
+    @Query("select o.account from Operation o where o.user.id = :id and o.type='saving' and o.category.name = :cat")  // group by o.account order by o.account.id")
+    List<Account> getSavingAccountsForCategory (@Param("id") Long id, @Param("cat") String cat);
 
-    @Query("select sum(o.amount) from Operation o where o.user.id = :id and o.type=\"saving\" and o.category.name = :cat group by o.account.id order by o.account.id")
-    List<Double> getSavingAccountSumForCategory (@Param("id") Long id, @Param("id") String cat); //, @Param("accId") long accId);
+    @Query("select sum(o.amount) from Operation o where o.user.id = :id and o.type='saving' and o.category.name = :cat group by o.account.id order by o.account.id")
+    List<Double> getSavingAccountSumForCategory (@Param("id") Long id, @Param("cat") String cat); //, @Param("accId") long accId);
 
 
 
