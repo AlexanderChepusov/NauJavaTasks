@@ -27,7 +27,7 @@ public class SavingData {
     public String toString() {
         return "Savings for " +
                 categoryName + "-category: \n\t" +
-                accMoney(accountsSavings);
+                accMoney(accountsSavings) + "\n\r";
     }
 
     public String accMoney(Map<Account, Double> map) {

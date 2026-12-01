@@ -48,4 +48,10 @@ class SATest {
         }
         System.out.println("----------------------------");
     }
+
+    @Test
+    public void getSavingsInfoTest(){
+        long id = 13l;
+        System.out.println(sas.getSavingsData(id));
+    }
 }
