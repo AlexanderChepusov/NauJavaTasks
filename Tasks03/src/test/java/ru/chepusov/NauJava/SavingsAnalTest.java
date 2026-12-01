@@ -36,13 +36,22 @@ public class SavingsAnalTest {
 //        this.sas = sas;
 //    }
 
+    @Autowired
+    public SavingsAnalTest(UserRepository userRep, OperationRepository opRep, AccountRepository accRep, DataPrepareService dps, SavingsAnalysisService sas) {
+        this.userRep = userRep;
+        this.opRep = opRep;
+        this.accRep = accRep;
+        this.dps = dps;
+        this.sas = sas;
+    }
+
     @Test
     public void getCatsTest() {
         int id = 13;
         List<String> list = sas.getUserCategories(13);
         System.out.println(list);
     }
-
+/*
     @Test
     public void t1() {
         // Вернуть конкретное значение
@@ -57,4 +66,6 @@ public class SavingsAnalTest {
 // Для void-методов используется doThrow / doNothing
         doThrow(new RuntimeException()).when(mockList).clear();
     }
+
+ */
 }
