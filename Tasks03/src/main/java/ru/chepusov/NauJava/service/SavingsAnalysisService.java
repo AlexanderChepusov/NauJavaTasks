@@ -1,11 +1,16 @@
 package ru.chepusov.NauJava.service;
 
 import org.springframework.stereotype.Service;
+import ru.chepusov.NauJava.entities.Account;
+import ru.chepusov.NauJava.entities.SavingData;
 import ru.chepusov.NauJava.repository.AccountRepository;
 import ru.chepusov.NauJava.repository.OperationRepository;
 import ru.chepusov.NauJava.repository.UserRepository;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 @Service
 public class SavingsAnalysisService {
@@ -24,4 +29,42 @@ public class SavingsAnalysisService {
     public List<String> getUserCategories(long id) {
         return opRep.getUserSavingCategorises(id);
     }
+
+    public List<SavingData> getSavingsData(long id) {
+        List<String> categories = getUserCategories(id);
+        List<SavingData> result = new ArrayList<>();
+        for (String x : categories) {
+            try {
+                result.add(fillSavingData(id, x));
+            }
+            catch (Exception e) {
+                System.out.println(e.getMessage());
+                e.printStackTrace();
+            }
+        }
+         return result;
+    }
+
+    public SavingData fillSavingData(long id, String catName) throws Exception {
+        List<Account> accList = opRep.getSavingAccountsForCategory(id,catName);
+        List<Double> amountList = opRep.getSavingAccountSumForCategory(id, catName);
+        int n = accList.size();
+        int m = amountList.size();
+        if (n == m) {
+            Map<Account, Double> map = new TreeMap<>();
+            for (int i = 0; i < accList.size(); i++) {
+                Account name = accList.get(i);
+                double summ = amountList.get(i);
+                map.put(name, summ);
+            }
+            SavingData result = new SavingData();
+            result.setCategoryName(catName);
+            result.setAccountsSavings(map);
+            return result;
+        } else {
+            throw new Exception("Wrong queries results: " + m + " and " + n);
+        }
+
+    }
+
 }

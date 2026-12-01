@@ -7,6 +7,22 @@ public class SavingData {
     private String categoryName;
     private Map<Account, Double> accountsSavings = new TreeMap<>();
 
+    public String getCategoryName() {
+        return categoryName;
+    }
+
+    public void setCategoryName(String categoryName) {
+        this.categoryName = categoryName;
+    }
+
+    public Map<Account, Double> getAccountsSavings() {
+        return accountsSavings;
+    }
+
+    public void setAccountsSavings(Map<Account, Double> accountsSavings) {
+        this.accountsSavings = accountsSavings;
+    }
+
     @Override
     public String toString() {
         return "Savings for " +

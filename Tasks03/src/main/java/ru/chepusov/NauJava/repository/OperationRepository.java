@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
+import ru.chepusov.NauJava.entities.Account;
 import ru.chepusov.NauJava.entities.Category;
 import ru.chepusov.NauJava.entities.Operation;
 
@@ -31,13 +32,25 @@ public interface OperationRepository extends CrudRepository<Operation, Long> {
     @Query("select distinct o.category.name from Operation o where o.user.id = :id and o.type=\"saving\" order by o.category.name")
     List<String> getUserSavingCategorises(@Param("id") Long id);
 
+    @Query("select distinct o.account from Operation o where o.user.id = :id and o.type=\"saving\" and o.category.name = :cat order by o.account.id")
+    List<Account> getSavingAccountsForCategory (@Param("id") Long id, @Param("id") String cat);
+
+    @Query("select sum(o.amount) from Operation o where o.user.id = :id and o.type=\"saving\" and o.category.name = :cat group by o.account.id order by o.account.id")
+    List<Double> getSavingAccountSumForCategory (@Param("id") Long id, @Param("id") String cat); //, @Param("accId") long accId);
+
+
+
+
+
+
+
+
+
+
     //List<Category> findCategoryByUserIdOrderByCategory_Name(long id);
 
     @Query("SELECT o FROM Operation o join o.category c where c.name = :cat ")
     List<Operation> findByCat(@Param("cat") String cat);
-
-
-
 
     /* Пробные методы для задания к лекции 4 по ДБ
     List<Operation> findByAmountGreaterThan(double price);
