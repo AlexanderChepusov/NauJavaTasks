@@ -10,6 +10,7 @@ import ru.chepusov.NauJava.entities.Role;
 import ru.chepusov.NauJava.entities.User;
 import ru.chepusov.NauJava.repository.UserRepository;
 
+import java.lang.Exception;
 import java.util.List;
 
 @Controller
@@ -32,6 +33,9 @@ class UserRegistrationController {
 
     @PostMapping
     public String registerUser(@ModelAttribute User user, @RequestParam("confirm") String confirm, Model model) {
+        if (userRep.existsByLogin(user.getLogin())) {
+            throw new IllegalArgumentException("User allreaady exists!");
+        }
         if (!user.getPassword().equals(confirm)) throw new IllegalArgumentException("Passwords are not match!!!");
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setRoles(List.of(Role.USER));

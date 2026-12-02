@@ -21,5 +21,7 @@ public interface UserRepository extends CrudRepository<User, Integer> {
     @Query("select u.id from User u where u.password is null")
     List<Long> listOfNullPassword();
 
+    boolean existsByLogin(String login);
+
 
 }
