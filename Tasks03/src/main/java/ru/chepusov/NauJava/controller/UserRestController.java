@@ -13,10 +13,10 @@ import java.util.List;
 @RequestMapping(path="/users", produces="application/json")
 //@CrossOrigin(origins={"http://tacocloud:8080", "http://tacocloud.com"})
 @Tag(name = "Пользователи")
-public class UserController {
+public class UserRestController {
     private final UserRepository userRep;
 
-    public UserController(UserRepository userRep) {
+    public UserRestController(UserRepository userRep) {
         this.userRep = userRep;
     }
 

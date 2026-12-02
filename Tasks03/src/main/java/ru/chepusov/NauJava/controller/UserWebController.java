@@ -1,5 +1,6 @@
 package ru.chepusov.NauJava.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -68,5 +69,12 @@ public class UserWebController {
         userRep.save(user);
         //model.addAttribute(user);
         return "redirect:/users/view";
+    }
+
+    @DeleteMapping("/del/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String deleteUser(@PathVariable("id") long id) {
+        userRep.deleteById((int)id);
+        return "users";
     }
 }

@@ -3,8 +3,8 @@ package ru.chepusov.NauJava.console;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import ru.chepusov.NauJava.entities.MoneyOperation;
-import ru.chepusov.NauJava.service.MoneyOperationService;
-import ru.chepusov.NauJava.service.OperationService;
+import ru.chepusov.NauJava.service.old.MoneyOperationService;
+import ru.chepusov.NauJava.service.old.OperationService;
 import org.springframework.context.annotation.Profile;
 
 //@Component

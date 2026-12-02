@@ -16,6 +16,7 @@
             <th>Фамилия</th>
             <th>Возраст</th>
             <th>Логин</th>
+
         </b>
     </tr>
     </thead>
@@ -27,6 +28,9 @@
         <td th:text="${user.lastName}">Иван</td>
         <td th:text="${user.age}">25</td>
         <td th:text="${user.login}">ivan</td>
+        <td th:if="${currentUser.roles.contain('ADMIN')} >
+            <button value = >\_/</button>
+        </td>
     </tr>
     </tbody>
 </table>

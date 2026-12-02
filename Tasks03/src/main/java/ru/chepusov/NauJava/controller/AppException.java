@@ -1,9 +1,9 @@
 package ru.chepusov.NauJava.controller;
 
-public class Exception {
+public class AppException {
     private String message;
 
-    private Exception(String message) {
+    private AppException(String message) {
         this.message = message;
     }
 
@@ -15,11 +15,11 @@ public class Exception {
         this.message = message;
     }
 
-    public static Exception create(Throwable e) {
-        return new Exception(e.getMessage());
+    public static AppException create(Throwable e) {
+        return new AppException(e.getMessage());
     }
 
-    public static Exception create(String message) {
-        return new Exception(message);
+    public static AppException create(String message) {
+        return new AppException(message);
     }
 }

@@ -12,6 +12,7 @@ import ru.chepusov.NauJava.repository.UserRepository;
 
 import java.lang.Exception;
 import java.util.List;
+import java.util.Locale;
 
 @Controller
 @RequestMapping("/register")
@@ -33,8 +34,11 @@ class UserRegistrationController {
 
     @PostMapping
     public String registerUser(@ModelAttribute User user, @RequestParam("confirm") String confirm, Model model) {
+        String login = user.getLogin().toLowerCase(Locale.ROOT);
+        user.setLogin(login);
         if (userRep.existsByLogin(user.getLogin())) {
-            throw new IllegalArgumentException("User allreaady exists!");
+            //throw new AppException.create(new RuntimeException("User is allready created."));
+            throw new IllegalArgumentException("User is allready exists!");
         }
         if (!user.getPassword().equals(confirm)) throw new IllegalArgumentException("Passwords are not match!!!");
         user.setPassword(passwordEncoder.encode(user.getPassword()));
