@@ -60,9 +60,9 @@
                     <select id="category" name = "caty"><!--th:field="${operation.category.name}"-->
                         <!--option value="">-- Пожалуйста, выберите вариант --</option-->
                         <option th:each="cat : ${catList}"
-                                th:value="${cat.name}"
-                                th:text="${cat.name}"
-                                th:selected="${cat.name == operation?.category?.name}">
+                                th:value="${cat?.name}"
+                                th:text="${cat?.name}"
+                                th:selected="${cat?.name == operation?.category?.name}">
                         </option>
                         <!--option value="*{catList.name}"></option-->
                         <!--option value="payment">Покупка</option-->
@@ -72,16 +72,16 @@
                 <td>
                     <select id="account" th:field="*{account}">
                         <option th:each="acc : ${accList}"
-                                th:value="${acc.id}"
-                                th:text="${acc.name}">
+                                th:value="${acc?.id}"
+                                th:text="|${acc?.name} (${acc?.type}) #${acc?.id}|">
                         </option>
                     </select>
                 </td>
                 <td>
                     <select id="marketplace" th:field="*{marketplace}">
                         <option th:each="mp : ${mpList}"
-                                th:value="${mp.id}"
-                                th:text="|${mp.name}, ${mp.address}|"></option>
+                                th:value="${mp?.id}"
+                                th:text="|${mp?.name}, ${mp?.address}|"></option>
                     </select>
                 </td>
                 <td>
@@ -137,12 +137,12 @@
     <tbody>
     <!-- Цикл по списку usersList -->
     <tr th:each="op : ${operations}">
-        <td th:text="${op.id}">-1</td>
-        <td th:text="${op.dateTime}">Дата/Время</td>
-        <td th:text="${op.type}">Расход/Приход</td>
-        <td th:text="${op.amount}">Цена</td>
+        <td th:text="${op?.id}">-1</td>
+        <td th:text="${op?.dateTime}">Дата/Время</td>
+        <td th:text="${op?.type}">Расход/Приход</td>
+        <td th:text="${op?.amount}">Цена</td>
         <td th:text="${op?.category?.name}">Категория</td>
-        <td th:text="${op?.account?.name}">Счет</td>
+        <td th:text="|${op?.account?.name} #${op?.account?.id}|">Счет</td>
         <td th:text="${op?.marketplace?.name}">Магазин</td>
     </tr>
     </tbody>

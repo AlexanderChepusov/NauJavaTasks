@@ -1,6 +1,7 @@
 package ru.chepusov.NauJava;
 
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -54,4 +55,6 @@ class SATest {
         long id = 13l;
         System.out.println(sas.getSavingsData(id));
     }
+
+
 }

@@ -13,6 +13,7 @@ import ru.chepusov.NauJava.entities.Category;
 import ru.chepusov.NauJava.entities.Operation;
 import ru.chepusov.NauJava.entities.User;
 import ru.chepusov.NauJava.repository.OperationRepository;
+import ru.chepusov.NauJava.repository.UserRepository;
 import ru.chepusov.NauJava.service.DataPrepareService;
 
 import java.time.LocalDateTime;
@@ -27,9 +28,12 @@ public class OperationWebController {
     private final OperationRepository opRep;
     private final DataPrepareService dps;
 
-    public OperationWebController(OperationRepository opRep, DataPrepareService dps) {
+    private final UserRepository userRep;
+
+    public OperationWebController(OperationRepository opRep, DataPrepareService dps, UserRepository userRep) {
         this.opRep = opRep;
         this.dps = dps;
+        this.userRep = userRep;
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -54,6 +58,7 @@ public class OperationWebController {
 //            time1.set(System.currentTimeMillis() - startTime1);
 //            return usersCount;
 //        });
+        user = userRep.findById(id);
 
         model.addAttribute("catList", dps.prepareCategories());
         model.addAttribute("accList", user.getAccounts());
@@ -73,6 +78,7 @@ public class OperationWebController {
 
     @GetMapping("/cat/{category}")
     public String showOneCateory(@AuthenticationPrincipal User user,@PathVariable String category, Model model) {
+        user = userRep.findById(user.getId());
 
         model.addAttribute("catList", dps.prepareCategories());
         model.addAttribute("accList", user.getAccounts());

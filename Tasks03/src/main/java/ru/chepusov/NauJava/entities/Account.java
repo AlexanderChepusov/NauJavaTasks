@@ -73,4 +73,9 @@ public class Account {
                 ", type: " + type +
                 ", finishes " + expirationDate;
     }
+
+    public String presentAccount() {
+        return id + "# " +
+                name + (type == null ? "" : "(" + type + ")");
+    }
 }

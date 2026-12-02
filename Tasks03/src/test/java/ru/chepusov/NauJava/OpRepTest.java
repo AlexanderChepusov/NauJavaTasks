@@ -47,6 +47,16 @@ public class OpRepTest {
         System.out.println(list);
         Assertions.assertEquals(5, list.size(), "Не совпало((");
     }
+
+    @Test
+    public void balanceTest() {
+        long id = 13;
+        long p = 59786l ;
+        long i = 260000l;
+        System.out.println("<<<<<<<<<<<<------------->>>>>>>>>>>>");
+        Assertions.assertEquals(i - p, oas.getBalance(id), "Не совпало...(");
+        System.out.println(">>>>>>>>>>>>>>---------------<<<<<<<<<<<<<<<<<");
+    }
 }
 
 

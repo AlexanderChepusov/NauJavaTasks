@@ -38,7 +38,8 @@ public interface OperationRepository extends CrudRepository<Operation, Long> {
     @Query("select sum(o.amount) from Operation o where o.user.id = :id and o.type='saving' and o.category.name = :cat group by o.account.id order by o.account.id")
     List<Double> getSavingAccountSumForCategory (@Param("id") Long id, @Param("cat") String cat); //, @Param("accId") long accId);
 
-
+    @Query("select sum(o.amount) from Operation o where o.user.id = :id and o.type= :type")
+    Double getOperationsSumm(@Param("id") Long id, @Param("type") String type); //, @Param("accId") long accId);
 
 
 

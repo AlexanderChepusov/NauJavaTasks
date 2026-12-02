@@ -13,6 +13,12 @@
 
 <h2>Анализ расходов по категориям</h2>
 
+<div>Потрачено [[${payment}]]; заработано [[${income}]]</div><br>
+
+<div th:if="${balance} gt 0" style =" color: green; font-weight: bold">Баланс положительный! Ваши доходи превышают расходы на [[${balance}]]!</div>
+<div th:if="${balance} lt 0" style =" color: red; font-weight: bold">Вы в минусе! Вы потратили на [[${balance}]] больше, чем заработали!</div>
+<div th:if="${balance} == 0" style =" color: deepskyblue; font-weight: bold">Вы балансируете на нуле.</div>
+<br>
 <table border="1">
   <thead>
   <tr>

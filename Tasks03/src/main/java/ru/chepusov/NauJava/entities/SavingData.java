@@ -1,11 +1,22 @@
 package ru.chepusov.NauJava.entities;
 
+import java.util.Comparator;
 import java.util.Map;
 import java.util.TreeMap;
 
 public class SavingData {
     private String categoryName;
-    private Map<Account, Double> accountsSavings = new TreeMap<>();
+    private Map<Account, Double> accountsSavings = new TreeMap<>(Comparator.comparing(Account::getId));
+
+    private double summ;
+
+    public double getSumm() {
+        return summ;
+    }
+
+    public void setSumm(double summ) {
+        this.summ = summ;
+    }
 
     public String getCategoryName() {
         return categoryName;

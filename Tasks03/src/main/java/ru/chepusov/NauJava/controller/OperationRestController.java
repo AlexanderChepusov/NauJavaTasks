@@ -13,10 +13,10 @@ import java.util.List;
 @RestController
 @RequestMapping("/rest/operations")
 @Tag(name = "Операции")
-public class OperationController {
+public class OperationRestController {
     private final OperationRepository opRep;
 
-    public OperationController(OperationRepository opRep) {
+    public OperationRestController(OperationRepository opRep) {
         this.opRep = opRep;
     }
 

@@ -49,15 +49,20 @@ public class SavingsAnalysisService {
         int n = accList.size();
         int m = amountList.size();
         if (n == m) {
+            double totalSumm = 0;
             Map<Account, Double> map = new TreeMap<>(Comparator.comparing(Account::getId));
             for (int i = 0; i < accList.size(); i++) {
                 Account name = accList.get(i);
                 double summ = amountList.get(i);
+                summ = Math.round(summ * 100) / 100.0;
+                totalSumm += summ;
                 map.put(name, summ);
             }
             SavingData result = new SavingData();
+            totalSumm = Math.round(totalSumm * 100) / 100.0;
             result.setCategoryName(catName);
             result.setAccountsSavings(map);
+            result.setSumm(totalSumm);
             return result;
         } else {
             throw new Exception("Wrong queries results: " + m + " and " + n);
