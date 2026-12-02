@@ -1,4 +1,4 @@
-package ru.chepusov.NauJava.service;
+package ru.chepusov.NauJava.service.old;
 
 import java.util.List;
 

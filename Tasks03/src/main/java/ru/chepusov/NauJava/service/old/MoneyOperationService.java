@@ -1,4 +1,4 @@
-package ru.chepusov.NauJava.service;
+package ru.chepusov.NauJava.service.old;
 
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -6,11 +6,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import ru.chepusov.NauJava.entities.MoneyOperation;
 import ru.chepusov.NauJava.repository.OperationRep;
+import ru.chepusov.NauJava.service.old.OperationService;
 
-import java.util.ArrayList;
 import java.util.List;
 @Component
-public class MoneyOperationService implements OperationService<MoneyOperation>{
+public class MoneyOperationService implements OperationService<MoneyOperation> {
     private final OperationRep operationRep;
 
     @Value("${app.name}")
