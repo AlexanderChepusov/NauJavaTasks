@@ -5,10 +5,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
-@RequestMapping({"/", "/index", "/index", "/home"})
+@RequestMapping("/")
 public class HomeController {
 
-    @GetMapping
+    @GetMapping({"/", "/index",  "/home"})
     public String goHomepage() {
         return "home";
     }
