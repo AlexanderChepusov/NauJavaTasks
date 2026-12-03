@@ -1,5 +1,7 @@
 package ru.chepusov.NauJava.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -9,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import ru.chepusov.NauJava.entities.Role;
 import ru.chepusov.NauJava.entities.User;
 import ru.chepusov.NauJava.repository.UserRepository;
+import ru.chepusov.NauJava.service.SavingsAnalysisService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,14 +20,16 @@ import java.util.List;
 @RequestMapping("/users")
 public class UserWebController {
     private final UserRepository userRep;
+    private static final Logger log = LoggerFactory.getLogger(UserWebController.class);
 
     public UserWebController(UserRepository userRep) {
         this.userRep = userRep;
     }
 
-    @GetMapping("/list")
+    @GetMapping({"/list", "/view"})
     public String showAllUsers(Model model) {
         List<User> list = (List<User>) userRep.findAll();
+        log.info("Показываем {} пользователей.", list.size());
         model.addAttribute("usersList", list);
         return "users";
     }
@@ -52,6 +57,7 @@ public class UserWebController {
         // Ищем пользователя в базе по логину
         User user = userRep.findByLogin(login);
         if (user == null) {
+            log.error("Пользователь {} из контекста не найден - не можем попасть в профиль.", login);
             return "redirect:/home";
         }
         model.addAttribute("user", user);
@@ -70,6 +76,7 @@ public class UserWebController {
     @DeleteMapping("/delete/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public String deleteUser(@PathVariable("id") long id) {
+        log.warn("Удаляется пользователь {}# {}", id, userRep.findById(id).getLogin());
         userRep.deleteById((int)id);
         return "redirect:/users/view";
     }

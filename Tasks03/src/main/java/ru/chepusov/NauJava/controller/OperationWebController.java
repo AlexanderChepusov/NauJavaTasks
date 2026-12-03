@@ -1,6 +1,8 @@
 package ru.chepusov.NauJava.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -32,6 +34,8 @@ public class OperationWebController {
 
     private final UserRepository userRep;
 
+    private static final Logger log = LoggerFactory.getLogger(OperationWebController.class);
+
     public OperationWebController(OperationRepository opRep, DataPrepareService dps, UserRepository userRep) {
         this.opRep = opRep;
         this.dps = dps;
@@ -42,6 +46,7 @@ public class OperationWebController {
     @GetMapping("/")
     public String showAllOperations(Model model){
         List<Operation> list = (List<Operation>) opRep.findAll();
+        log.debug("Показываем {} операций.", list.size());
         model.addAttribute("operations", list);
         return "operations";
     }
@@ -49,7 +54,7 @@ public class OperationWebController {
     @GetMapping("/{id}")
     public String showUserOperations(@PathVariable long id, Model model, @AuthenticationPrincipal User user) {
         if (id != user.getId()) {
-
+            log.error("{} #{} пытается посмотреть операции пользователя #{}", user.getLogin(), user.getId(),id);
             throw new AccessDeniedException("Вам недуступна данная операция");
         }
 
@@ -66,14 +71,17 @@ public class OperationWebController {
         model.addAttribute("accList", user.getAccounts());
         model.addAttribute("mpList", dps.prepareMarketplaces());
 
-        System.out.println("Prepared data for user " + user.getId());
+        log.debug("Подготовлены данные для пользователя #{}", user.getId());
 
         List<Operation> list = opRep.findByUserId(id);
+        log.debug("У пользователя {} #{} найдено {} операций.", user.getLogin(), user.getId(), list.size());
+
         System.out.println(list.size() + " ops found.");
 
         Collections.sort(list, Comparator.comparing(Operation::getDateTime).reversed());
         model.addAttribute("operations", list);
 
+        //!!!!Че за фигня????
         Operation op = (Operation)model.getAttribute("operation");
         System.out.println("<----------Show by ID--------------> " + op);
 
