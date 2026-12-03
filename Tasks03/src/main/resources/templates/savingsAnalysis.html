@@ -14,9 +14,7 @@
 <h3 th:text="|Всего накоплено ${totalSaving}|"></h3>
 
 <table border="1" >
-
     <tr>
-
             <th th:each="saving : ${savingsList}" >
                 <b><span th:text="${saving.categoryName}" style="color: white; background-color: lightpink; padding: 1px 4px;">Категория</span></b><br>
                 <span th:text="|TOTAL: $${saving.summ}|">Сумма</span><br>
@@ -24,8 +22,32 @@
                 <div align="left" th:each="acc : ${saving.accountsSavings}"
                     th:text="|${acc.key.presentAccount} has $${acc.value}|"></div><br>
             </th>
-
     </tr>
-
-
-</table><br>
+</table>
+<br>
+<footer>
+    <p>
+    <table>
+        <tr>
+            <td>
+                <form th:action="@{/home}" method="get">
+                    <button type="submit">Домой</button>
+                </form><br>
+            </td>
+            <td>
+                <form th:action="@{/users/profile}" method="get">
+                    <button type="submit">Профиль пользователя</button>
+                </form><br>
+            </td>
+            <td>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit">Выйти</button>
+                </form><br>
+                <!--Выход и прочая навигация-->
+            </td>
+        </tr>
+    </table>
+    </p>
+</footer>
+</body>
+</html>

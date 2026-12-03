@@ -13,10 +13,8 @@ import ru.chepusov.NauJava.service.OperationAnalysisService;
 import ru.chepusov.NauJava.service.SavingsAnalysisService;
 import java.math.*;
 
-import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+
 
 @Controller
 @RequestMapping("/analysis")
@@ -32,7 +30,7 @@ public class AnalysisController {
     @GetMapping("/purchases")
     public String showPurchases(@AuthenticationPrincipal User user, Model model) {
         Long id = user.getId();
-        String[][] data = oas.getOperationsPerCategory(id); // new TreeMap<>();
+        String[][] data = oas.getOperationsPerCategory(id);
         model.addAttribute("data", data);
 
         double balance = oas.getBalance(id);
@@ -49,9 +47,11 @@ public class AnalysisController {
         List<SavingData> list = sas.getSavingsData(id);
         double totalSumm = list.stream().mapToDouble(o -> o.getSumm()).sum();
         //totalSumm = Math.round(totalSumm * 100) / 100.0;
-        //BigDecimal bd = BigDecimal.valueOf(totalSumm).setScale(2, RoundingMode.);
+
         model.addAttribute("savingsList", list);
         model.addAttribute("totalSaving", totalSumm);
+
+        //BigDecimal bd = BigDecimal.valueOf(totalSumm).setScale(2, RoundingMode.); //не работает на моей IDEшке
         //model.addAttribute("totalSaving", bd);
         return "savingsAnalysis";
     }

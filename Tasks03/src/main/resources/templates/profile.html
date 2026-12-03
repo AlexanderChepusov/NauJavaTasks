@@ -35,10 +35,26 @@
 </form>
 <br>
 
-Для выхода нажмите кнопку
-<form th:action="@{/logout}" method="post">
-    <button type="submit">Выйти</button>
-</form>
-
 </body>
+
+<footer>
+    <p>
+    <table>
+        <tr>
+            <td>
+                <form th:action="@{/home}" method="get">
+                    <button type="submit">Домой</button>
+                </form><br>
+            </td>
+
+            <td>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit">Выйти</button>
+                </form><br>
+                <!--Выход и прочая навигация-->
+            </td>
+        </tr>
+    </table>
+    </p>
+</footer>
 </html>

@@ -15,10 +15,8 @@ import ru.chepusov.NauJava.entities.MoneyOperation;
 
 @Configuration
 @ConfigurationProperties(prefix="app")
-//@PropertySource("classpath:application.properties")
 public class Config
 {
-    //@Value(prefix="${app}")
     String name;
     String version;
 
@@ -40,13 +38,6 @@ public class Config
 
     @PostConstruct
     private void appDataPrint() {
-        System.out.println("---- PostConst.: " + name + ", version " + version + " -----");
-    }
-
-    @Bean
-    @Scope(value = BeanDefinition.SCOPE_SINGLETON)
-    public Map<Integer , MoneyOperation> userContainer()
-    {
-        return new TreeMap<>();
+        System.out.println("----- Application: " + name + ", version " + version + " -----");
     }
 }

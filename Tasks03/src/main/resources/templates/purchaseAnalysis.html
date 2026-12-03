@@ -37,10 +37,34 @@
     <td th:text="${info[1]}">сумма</td>
     <td th:text="${info[2]}">ср.чек</td>
     <td th:text="${info[3]}">кол-во</td>
-    <!--td th:text="${op?.category?.name}">Категория</td>
-    <td th:text="${op?.account?.name}">Счет</td>
-    <td th:text="${op?.marketplace?.name}">Магазин</td-->
   </tr>
   </tbody>
 
-</table><br>
+</table>
+<br>
+<footer>
+  <p>
+  <table>
+    <tr>
+      <td>
+        <form th:action="@{/home}" method="get">
+          <button type="submit">Домой</button>
+        </form><br>
+      </td>
+      <td>
+        <form th:action="@{/users/profile}" method="get">
+          <button type="submit">Профиль пользователя</button>
+        </form><br>
+      </td>
+      <td>
+        <form th:action="@{/logout}" method="post">
+          <button type="submit">Выйти</button>
+        </form><br>
+        <!--Выход и прочая навигация-->
+      </td>
+    </tr>
+  </table>
+  </p>
+</footer>
+</body>
+</html>

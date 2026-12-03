@@ -19,6 +19,8 @@ import ru.chepusov.NauJava.service.DataPrepareService;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 @Controller
@@ -64,11 +66,16 @@ public class OperationWebController {
         model.addAttribute("accList", user.getAccounts());
         model.addAttribute("mpList", dps.prepareMarketplaces());
 
+        System.out.println("Prepared data for user " + user.getId());
+
         List<Operation> list = opRep.findByUserId(id);
+        System.out.println(list.size() + " ops found.");
+
+        Collections.sort(list, Comparator.comparing(Operation::getDateTime).reversed());
         model.addAttribute("operations", list);
 
         Operation op = (Operation)model.getAttribute("operation");
-        System.out.println("<------------------------> " + op);
+        System.out.println("<----------Show by ID--------------> " + op);
 
         if (op == null)
             op = new Operation();
@@ -95,10 +102,21 @@ public class OperationWebController {
     public  String fillOperationData(@AuthenticationPrincipal User user , @RequestParam("opID") long id, RedirectAttributes redirectAttributes) {
         System.out.println("!!!!!!    OPERATION ID = " + id);
         System.out.println("__________________________We are in fillOperation_______________________");
-        Operation operation = opRep.findById(id).orElse(new Operation());
-        System.out.println(operation);
+        if (!opRep.getUserOperationsIdList(user.getId()).contains(id)) {
+            System.out.println("Попытка исправить чужую операцию!!!!");
+            //LOG
+        }
+
+        Operation operation = opRep.findByIdAndUser_Id(id, user.getId()).orElse(new Operation());// findById(id).orElse(new Operation());
+        System.out.println("Current DT = " + operation.getDateTime());
+        if (operation.getDateTime() == null) {
+            operation.setDateTime(OffsetDateTime.now());
+            System.out.println("INSERT NOW-time");
+        }
+        LocalDateTime ldt = operation.getDateTime().toLocalDateTime();
+        System.out.println("Local DT:" + ldt);
+        System.out.println("Operation:\n\t" + operation + "\n");
         redirectAttributes.addFlashAttribute("operation", operation);
-        //model.addAttribute("operation", operation);
 
         return "redirect:/operations/" + user.getId();
     }
@@ -156,6 +174,13 @@ public class OperationWebController {
 
         System.out.println();
         return "redirect:/operations/" + user.getId();
+    }
+
+    @DeleteMapping("/delete/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String deleteOperation(@PathVariable("id") long id) {
+        opRep.deleteById(id);
+        return "redirect:/operations/";
     }
 
 }

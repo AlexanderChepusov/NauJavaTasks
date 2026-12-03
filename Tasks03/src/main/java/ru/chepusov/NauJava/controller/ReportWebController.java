@@ -29,7 +29,7 @@ public class ReportWebController {
     public String showReports(Model model) {
         List<Report> list = (List<Report>) repRep.findAll();
         model.addAttribute("reports", list);
-        return "reports";
+        return "trash/reports";
     }
 
     @GetMapping("/{id}")
@@ -37,13 +37,13 @@ public class ReportWebController {
         List<Report> list = new ArrayList<>();
         list.add(repRep.findById(id).orElse(null));
         model.addAttribute("reports", list);
-        return "reports";
+        return "trash/reports";
     }
 
     @GetMapping("/new")
     public String createNewReport(Model model) {
         Map.Entry<Long, List<Operation>> pair = repService.createReport();
-        return "redirect:/reports/" + pair.getKey();
+        return "redirect:/trash/reports/" + pair.getKey();
 
     }
 }

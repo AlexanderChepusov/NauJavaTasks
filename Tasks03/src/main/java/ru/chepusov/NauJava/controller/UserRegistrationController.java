@@ -46,26 +46,5 @@ class UserRegistrationController {
         long id = userRep.save(user).getId();
         model.addAttribute("user", user);
         return "redirect:users/profile/" + id;
-        //return "redirect:/users/view";  //return "redirect:/login";
     }
-
-    @GetMapping("/non-login")
-    public String loginPage() {
-        // Получаем информацию о текущем пользователе
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-
-        // Если пользователь авторизован (и это не анонимный пользователь)
-        if (auth != null && auth.isAuthenticated() &&
-                !(auth.getPrincipal() instanceof String && auth.getPrincipal().equals("anonymousUser"))) {
-
-            // Возвращаем шаблон для авторизованных (с кнопкой выхода)
-            return "profile"; // Имя вашего шаблона, например, profile.html
-        }
-
-        // Иначе возвращаем обычную страницу логина
-        return "login"; // login.html
-    }
-
-
-
 }

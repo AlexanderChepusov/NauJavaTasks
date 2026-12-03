@@ -9,6 +9,8 @@ import ru.chepusov.NauJava.entities.Category;
 import ru.chepusov.NauJava.entities.Operation;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 @RepositoryRestResource
 public interface OperationRepository extends CrudRepository<Operation, Long> {
@@ -40,6 +42,11 @@ public interface OperationRepository extends CrudRepository<Operation, Long> {
 
     @Query("select sum(o.amount) from Operation o where o.user.id = :id and o.type= :type")
     Double getOperationsSumm(@Param("id") Long id, @Param("type") String type); //, @Param("accId") long accId);
+
+    @Query("select o.id from Operation o where o.user.id = :id")
+    Set<Long> getUserOperationsIdList(@Param("id") long id);
+
+    Optional<Operation> findByIdAndUser_Id(long opId, long userId);
 
 
 

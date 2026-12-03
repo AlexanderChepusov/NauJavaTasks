@@ -50,7 +50,7 @@ public class ErrorController {
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public String userNotFoundException(UsernameNotFoundException e) {
         String message = e.getMessage();
-        return "register";
+        return "registration";
     }
 
 

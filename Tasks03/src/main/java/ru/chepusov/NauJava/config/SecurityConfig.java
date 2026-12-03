@@ -8,7 +8,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import ru.chepusov.NauJava.service.UserAuthService;
 
 @Configuration
@@ -32,10 +31,10 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests((reqests) -> reqests
                     .requestMatchers("/swagger-ui/index.html", "/delete").hasRole("ADMIN")
-                    .requestMatchers("/create", "/reports/create").hasRole("CREATOR")
+                    //функция создания отчетов будет добавлена во второй версии
+                    //.requestMatchers("/create", "/reports/create").hasRole("CREATOR")
                     .requestMatchers("/register", "/registration", "/","/login").permitAll()
-                    //.requestMatchers("/", "/users").permitAll()
-                    .requestMatchers("/**").authenticated()     //permitAll() //
+                    .requestMatchers("/**").authenticated()
                 )
                 .formLogin(form -> form
                                 .loginPage("/login")
@@ -51,21 +50,4 @@ public class SecurityConfig {
         ;
         return http.build();
     }
-
-//    .formLogin(form -> form
-//            .loginPage("/login") // Страница входа
-//            .defaultSuccessUrl("/profile", true) // <-- КУДА ИДТИ ПОСЛЕ ВХОДА
-//            .permitAll()
-//        )
-//                .logout(logout -> logout
-//            .logoutUrl("/logout")
-//            .logoutSuccessUrl("/login?logout") // <-- КУДА ИДТИ ПОСЛЕ ВЫХОДА
-//            .permitAll()
-//        );
-
-
-//    public void addViewControllers(ViewControllerRegistry registry){
-//        //registry.addViewController("/").setViewName("home");
-//        registry.addViewController("/login");
-//    }
 }

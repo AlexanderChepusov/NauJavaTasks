@@ -31,7 +31,7 @@
                     <th><label for="category">Категория</label></th>
                     <th><label for="account">Счет</label></th>
                     <th><label for="marketplace">Магазин</label></th>
-                    <th><label for="date-time">Дата, время</label></th>
+                    <th><label for="dateTime">Дата, время</label></th>
                 </b>
             </tr>
         </thead>
@@ -85,7 +85,8 @@
                     </select>
                 </td>
                 <td>
-                    <input type="datetime-local" name="dt" id="date-time">
+                    <input type="datetime-local" id="dateTime" name = "dt"
+                           th:value="*{dateTime != null ? #temporals.format(dateTime, 'yyyy-MM-dd''T''HH:mm') : ''}">
                 </td>
             </tr>
 
@@ -131,6 +132,7 @@
             <th>Категория</th>
             <th>Счет</th>
             <th>Магазин</th>
+            <th th:if="${currentUser.isAdmin}">Удалить</th>
         </b>
     </tr>
     </thead>
@@ -144,6 +146,15 @@
         <td th:text="${op?.category?.name}">Категория</td>
         <td th:text="|${op?.account?.name} #${op?.account?.id}|">Счет</td>
         <td th:text="${op?.marketplace?.name}">Магазин</td>
+        <td th:if="${currentUser?.isAdmin}">
+            <form th:action="@{/operations/delete/{id}(id=${op?.id})}" method="post" style="display:inline;">
+                <input type="hidden" name="_method" value="DELETE" />
+                <button type="submit" class="btn btn-danger"
+                        onclick="return confirm('Вы уверены, что хотите удалить эту операцию?');">
+                    \_/
+                </button>
+            </form>
+        </td>
     </tr>
     </tbody>
 </table>
@@ -169,10 +180,26 @@
 
 <footer>
     <p>
-        <form th:action="@{/logout}" method="post">
-            <button type="submit">Выйти</button>
-        </form><br>
-        Выход и прочая навигация
+        <table>
+            <tr>
+                <td>
+                    <form th:action="@{/home}" method="get">
+                        <button type="submit">Домой</button>
+                    </form><br>
+                </td>
+                <td>
+                    <form th:action="@{/users/profile}" method="get">
+                        <button type="submit">Профиль пользователя</button>
+                    </form><br>
+                </td>
+                <td>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit">Выйти</button>
+                    </form><br>
+                    <!--Выход и прочая навигация-->
+                </td>
+            </tr>
+        </table>
     </p>
 </footer>
 </html>

@@ -18,8 +18,7 @@ public class GlobalUserController {
                 auth.getPrincipal().equals("anonymousUser")) {
             return null;
         }
-
-        // Возвращаем вашего пользователя (он у вас реализует UserDetails)
+        // Возвращаем UserDetails
         return (User) auth.getPrincipal();
     }
 }

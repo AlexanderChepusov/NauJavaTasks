@@ -22,10 +22,9 @@ public class UserWebController {
         this.userRep = userRep;
     }
 
-    @GetMapping("/view")
-    public String showAll(Model model) {
+    @GetMapping("/list")
+    public String showAllUsers(Model model) {
         List<User> list = (List<User>) userRep.findAll();
-        // Кладем список в модель под именем "usersList"
         model.addAttribute("usersList", list);
         return "users";
     }
@@ -52,29 +51,26 @@ public class UserWebController {
 
         // Ищем пользователя в базе по логину
         User user = userRep.findByLogin(login);
+        if (user == null) {
+            return "redirect:/home";
+        }
         model.addAttribute("user", user);
         return "profile";
-    }
-
-    @GetMapping("/list")
-    public String showAllUsers(Model model) {
-        List<User> list = (List<User>) userRep.findAll();
-        model.addAttribute("usersList", list);
-        return "users";
     }
 
     @PostMapping ("users/new")
     public String createNewUser(@ModelAttribute User user) { //@ModelAttribute User user) {
         //User user = new User();
+        System.out.println("DANGEROUS method is invoked!!!!");
         userRep.save(user);
         //model.addAttribute(user);
         return "redirect:/users/view";
     }
 
-    @DeleteMapping("/del/{id}")
+    @DeleteMapping("/delete/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public String deleteUser(@PathVariable("id") long id) {
         userRep.deleteById((int)id);
-        return "users";
+        return "redirect:/users/view";
     }
 }

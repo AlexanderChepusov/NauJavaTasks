@@ -17,6 +17,7 @@
                 <th>Покупатель</th>
                 <th>Тип</th>
                 <th>Счет</th>
+                <th th:if="${currentUser.isAdmin}">Удалить</th>
             </b>
         </tr>
         </thead>
@@ -30,8 +31,43 @@
             <td th:text="${op?.user?.login}">Покупатель</td>
             <td th:text="${op?.type}">Расход/Приход</td>
             <td th:text="${op?.account?.name}">Счет</td>
+            <td th:if="${currentUser?.isAdmin}">
+                <form th:action="@{/operations/delete/{id}(id=${op?.id})}" method="post" style="display:inline;">
+                    <input type="hidden" name="_method" value="DELETE" />
+                    <button type="submit" class="btn btn-danger"
+                            onclick="return confirm('Вы уверены, что хотите удалить эту операцию?');">
+                        \_/
+                    </button>
+                </form>
+            </td>
         </tr>
         </tbody>
     </table>
 </body>
+
+<footer>
+    <p>
+    <table>
+        <tr>
+            <td>
+                <form th:action="@{/home}" method="get">
+                    <button type="submit">Домой</button>
+                </form><br>
+            </td>
+            <td>
+                <form th:action="@{/users/profile}" method="get">
+                    <button type="submit">Профиль пользователя</button>
+                </form><br>
+            </td>
+            <td>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit">Выйти</button>
+                </form><br>
+                <!--Выход и прочая навигация-->
+            </td>
+        </tr>
+    </table>
+    </p>
+</footer>
+
 </html>

@@ -43,6 +43,10 @@ public class User implements UserDetails {
     @ColumnTransformer(write = "?::text[]")
     private List<Role> roles = new ArrayList<>();
 
+    public boolean isAdmin() {
+        return roles.contains(Role.ADMIN);
+    }
+
 
     //@OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     //private List<Operation> operations = new ArrayList<>();
