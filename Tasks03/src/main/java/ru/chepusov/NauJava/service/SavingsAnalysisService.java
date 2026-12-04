@@ -1,5 +1,7 @@
 package ru.chepusov.NauJava.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import ru.chepusov.NauJava.entities.Account;
 import ru.chepusov.NauJava.entities.SavingData;
@@ -16,6 +18,8 @@ public class SavingsAnalysisService {
     private final AccountRepository accRep;
     private final DataPrepareService dps;
 
+    private static final Logger log = LoggerFactory.getLogger(SavingsAnalysisService.class);
+
     public SavingsAnalysisService(UserRepository userRep, OperationRepository opRep, AccountRepository accRep, DataPrepareService dps) {
         this.userRep = userRep;
         this.opRep = opRep;
@@ -28,10 +32,13 @@ public class SavingsAnalysisService {
     }
 
     public List<SavingData> getSavingsData(long id) {
+        long start = System.currentTimeMillis();
         List<String> categories = getUserCategories(id);
+        log.info("Обрабатываем {} категорий.", categories.size());
         List<SavingData> result = new ArrayList<>();
         for (String x : categories) {
             try {
+                log.debug("Работаем с {}", x);
                 result.add(fillSavingData(id, x));
             }
             catch (Exception e) {
@@ -39,13 +46,16 @@ public class SavingsAnalysisService {
                 e.printStackTrace();
             }
         }
+        log.info("Анализ накоплений осуществлен за {} мс.", System.currentTimeMillis() - start);
          return result;
     }
 
     public SavingData fillSavingData(long id, String catName) throws Exception {
         List<Account> accList = opRep.getSavingAccountsForCategory(id,catName);
         accList.sort(Comparator.comparing(Account::getId));
+        log.debug("Найдено {} счетов.", accList.size());
         List<Double> amountList = opRep.getSavingAccountSumForCategory(id, catName);
+        log.debug("Найдено {} сумм.", accList.size());
         int n = accList.size();
         int m = amountList.size();
         if (n == m) {
@@ -65,6 +75,7 @@ public class SavingsAnalysisService {
             result.setSumm(totalSumm);
             return result;
         } else {
+            log.error("неправильно сработал аггрегированный запрос(((");
             throw new Exception("Wrong queries results: " + m + " and " + n);
         }
 
