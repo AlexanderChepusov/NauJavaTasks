@@ -16,8 +16,8 @@
     <div th:text="|Роли пользователя: ${currentUser.roles}|">Other data...</div>
 
     <div><h3>Ваши счета:</h3>
-        <span th:each="acc : ${currentUser.accounts}">
-            <span th:text="|${acc.name}   (${acc.type})   #${acc.id}|">smth...</span><br>
+        <span th:each="acc : ${currentUser?.accounts}">
+            <span th:text="|${acc?.name}   (${acc?.type})   #${acc?.id}|">smth...</span><br>
         </span>
     </div>
     <br>
@@ -32,7 +32,7 @@
     <button type="submit">Перейти к списку операций</button>
 </form>
 <br>
-<form th:if="${currentUser.isAdmin}" th:action="@{/operations/all}" method="get">
+<form th:if="${currentUser?.isAdmin}" th:action="@{/operations/all}" method="get">
     <button type="submit">Просмотреть ВСЕ операции</button>
 </form>
 

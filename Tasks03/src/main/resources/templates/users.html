@@ -16,7 +16,7 @@
             <th>Фамилия</th>
             <th>Возраст</th>
             <th>Логин</th>
-            <th th:if="${currentUser.isAdmin}">Удалить</th>
+            <th th:if="${currentUser?.isAdmin}">Удалить</th>
 
         </b>
     </tr>
@@ -30,7 +30,7 @@
         <td th:text="${user.age}">25</td>
         <td th:text="${user.login}">ivan</td>
 
-        <td th:if="${currentUser.isAdmin}">
+        <td th:if="${currentUser?.isAdmin}">
             <form th:action="@{/users/delete/{id}(id=${user.id})}" method="post" style="display:inline;">
                 <input type="hidden" name="_method" value="DELETE" />
                 <button type="submit" class="btn btn-danger"

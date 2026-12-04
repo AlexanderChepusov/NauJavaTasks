@@ -33,7 +33,7 @@ public class SecurityConfig {
                     .requestMatchers("/swagger-ui/index.html", "/delete").hasRole("ADMIN")
                     //функция создания отчетов будет добавлена во второй версии
                     //.requestMatchers("/create", "/reports/create").hasRole("CREATOR")
-                    .requestMatchers("/register", "/","/login", "/home", "/index").permitAll()
+                    .requestMatchers("/register", "/","/login", "/home", "/index", "/users/view", "/users/list").permitAll()
                     .requestMatchers("/**").authenticated()
                 )
                 .formLogin(form -> form
