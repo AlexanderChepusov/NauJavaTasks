@@ -56,7 +56,7 @@ public class OperationWebController {
     @GetMapping("/all")
     public String showAllOperations(Model model){
         List<Operation> list = (List<Operation>) opRep.findAll();
-        log.debug("Показываем {} операций.", list.size());
+        log.debug("Показываем все {} операции.", list.size());
         model.addAttribute("operations", list);
         return "operations";
     }
@@ -83,8 +83,9 @@ public class OperationWebController {
 
         //Проверяем, есть ли операция для редактирования
         Operation op = (Operation)model.getAttribute("operation");
-        if (op == null)
+        if (op == null) {
             op = new Operation();
+        }
         model.addAttribute("operation", op);
         return "operationsList";
     }
@@ -98,6 +99,7 @@ public class OperationWebController {
         model.addAttribute("mpList", dps.prepareMarketplaces());
 
         List<Operation> list = opRep.findByCategory_Name(category);
+        log.debug("Нашли {} операций для категории {}", list.size(), category);
 
         model.addAttribute("operations", list);
         model.addAttribute("operation", new Operation());
@@ -106,7 +108,7 @@ public class OperationWebController {
 
     @PostMapping("/fillOperation")
     public  String fillOperationData(@AuthenticationPrincipal User user , @RequestParam("opID") long id, RedirectAttributes redirectAttributes) {
-        log.info("FIL_OPERATION:: User#{} редактерует операцию №{}", user.getId(), id);
+        log.warn("FIL_OPERATION:: User#{} редактерует операцию №{}", user.getId(), id);
 
         if (!opRep.getUserOperationsIdList(user.getId()).contains(id)) {
             System.out.println();
