@@ -32,6 +32,9 @@
     <button type="submit">Перейти к списку операций</button>
 </form>
 <br>
+<form th:if="${currentUser.isAdmin}" th:action="@{/operations/all}" method="get">
+    <button type="submit">Просмотреть ВСЕ операции</button>
+</form>
 
 </body>
 
