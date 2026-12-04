@@ -42,6 +42,7 @@ public class SavingsAnalysisService {
     public List<SavingData> getSavingsData(long id) {
         log.debug("GetSavingsData for User#{}", id);
         List<String> categories = getUserCategories(id);
+        log.debug("Собираем данные для {} категорий.", categories.size());
         List<SavingData> result = new ArrayList<>();
         for (String x : categories) {
             try {
@@ -59,9 +60,12 @@ public class SavingsAnalysisService {
 
     public SavingData fillSavingData(long id, String catName) throws Exception {
         long start = System.currentTimeMillis();
+        List<Account> list2 = opRep.getSavingAccountsForCategory(id,catName);
+        log.debug("В синхроне найдено {} счетов.", list2.size());
         //сортируется по accounts_id внутри задачи
         CompletableFuture<List<Account>> accounts = CompletableFuture.supplyAsync(() -> {
             List<Account> accsList = opRep.getSavingAccountsForCategory(id,catName);
+            log.debug("Найдено {} счетов.", accsList.size());
             if (accsList != null) {
                 accsList.sort(Comparator.comparing(Account::getId));
             }
@@ -90,9 +94,10 @@ public class SavingsAnalysisService {
                     Account name = accList.get(index);
                     double summ = amountList.get(index);
                     summ = Math.round(summ * 100) / 100.0;
+                    log.debug("В категории {}", catName);
                     //totalSumm += summ;
                     map.put(name, summ);
-                    log.info("Для {} накоплено {}.", name, summ);
+                    log.info("Для {} накоплено {} в {}.", catName, summ, name);
                 });
             }
             SavingData result = new SavingData();
