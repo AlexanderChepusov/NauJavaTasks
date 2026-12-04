@@ -122,9 +122,9 @@ public class User implements UserDetails {
 
     @Override
     public String toString() {
-        return firstName + " " +
+        return id + "# " + firstName + " " +
                 lastName
-                + ", " + age + " years;";
+                + ", " + age + " years";
                 //+ roles.stream().forEach(System.out::println + " ");
     }
 

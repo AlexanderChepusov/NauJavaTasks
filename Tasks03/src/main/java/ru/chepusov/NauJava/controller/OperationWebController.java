@@ -56,6 +56,7 @@ public class OperationWebController {
     @GetMapping("/all")
     public String showAllOperations(Model model){
         List<Operation> list = (List<Operation>) opRep.findAll();
+        Collections.sort(list, Comparator.comparing(Operation::getDateTime).reversed());
         log.debug("Показываем все {} операции.", list.size());
         model.addAttribute("operations", list);
         return "operations";
@@ -99,6 +100,7 @@ public class OperationWebController {
         model.addAttribute("mpList", dps.prepareMarketplaces());
 
         List<Operation> list = opRep.findByCategory_Name(category);
+        Collections.sort(list, Comparator.comparing(Operation::getDateTime).reversed());
         log.debug("Нашли {} операций для категории {}", list.size(), category);
 
         model.addAttribute("operations", list);
@@ -151,6 +153,7 @@ public class OperationWebController {
         model.addAttribute("mpList", dps.prepareMarketplaces());
 
         List<Operation> list = opRep.findByUserId(user.getId());
+        Collections.sort(list, Comparator.comparing(Operation::getDateTime).reversed());
         model.addAttribute("operation", new Operation());
         model.addAttribute("operations", list);
         return "redirect:/operations/" + user.getId();
@@ -182,8 +185,8 @@ public class OperationWebController {
     @DeleteMapping("/delete/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public String deleteOperation(@PathVariable("id") long id, @AuthenticationPrincipal User user) {
-        log.info("Пользователем #{} удалена операция №{}", user.getId(), id);
+        log.warn("Пользователем #{} удалена операция №{}", user.getId(), id);
         opRep.deleteById(id);
-        return "redirect:/operations/";
+        return "redirect:/operations/all";
     }
 }

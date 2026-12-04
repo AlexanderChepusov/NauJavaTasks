@@ -107,7 +107,7 @@ public class Operation {
     @Override
     public String toString() {
         if (type == null) type = "payment";
-        return id + "::" + (type.toUpperCase()) + "$" + amount + " in "
+        return id + "::" + (type.toUpperCase()) + " $" + amount + " in "
                 + category + " category " +
                 dateTime + " in "
                 + marketplace + " (userID "
