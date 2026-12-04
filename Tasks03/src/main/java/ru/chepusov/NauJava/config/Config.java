@@ -8,8 +8,8 @@ import org.springframework.context.annotation.Configuration;
 @ConfigurationProperties(prefix="app")
 public class Config
 {
-    String name;
-    String version;
+    private String name;
+    private String version;
 
     public String getName() {
         return name;

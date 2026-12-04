@@ -1,6 +1,5 @@
 package ru.chepusov.NauJava.service;
 
-import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -11,6 +10,11 @@ import ru.chepusov.NauJava.repository.OperationRepository;
 import ru.chepusov.NauJava.repository.UserRepository;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 public class SavingsAnalysisService {
@@ -18,13 +22,17 @@ public class SavingsAnalysisService {
     private final OperationRepository opRep;
     private final AccountRepository accRep;
     private final DataPrepareService dps;
+
+    private final ExecutorService threadPool;
     private static final Logger log = LoggerFactory.getLogger(SavingsAnalysisService.class);
 
-    public SavingsAnalysisService(UserRepository userRep, OperationRepository opRep, AccountRepository accRep, DataPrepareService dps) {
+    public SavingsAnalysisService(UserRepository userRep, OperationRepository opRep, AccountRepository accRep, DataPrepareService dps,
+                                  ExecutorService threadPool) {
         this.userRep = userRep;
         this.opRep = opRep;
         this.accRep = accRep;
         this.dps = dps;
+        this.threadPool = threadPool;
     }
     public List<String> getUserCategories(long id) {
         log.info("Запустился сбор категорий для User#{}", id);
@@ -50,28 +58,55 @@ public class SavingsAnalysisService {
     }
 
     public SavingData fillSavingData(long id, String catName) throws Exception {
-        List<Account> accList = opRep.getSavingAccountsForCategory(id,catName);
-        accList.sort(Comparator.comparing(Account::getId));
-        List<Double> amountList = opRep.getSavingAccountSumForCategory(id, catName);
+        //сортируется по accounts_id внутри задачи
+        CompletableFuture<List<Account>> accounts = CompletableFuture.supplyAsync(() -> {
+            List<Account> accsList = opRep.getSavingAccountsForCategory(id,catName);
+            if (accsList != null) {
+                accsList.sort(Comparator.comparing(Account::getId));
+            }
+            return accsList;
+        });
+
+        //сортируется по account_id в запросе
+        CompletableFuture<List<Double>> amounts = CompletableFuture.supplyAsync(() -> {
+            return opRep.getSavingAccountSumForCategory(id, catName);
+        });
+        CompletableFuture.allOf(accounts, amounts).join();
+
+        List<Account> accList = accounts.join();
+        List<Double> amountList = amounts.join();
+
         int n = accList.size();
         int m = amountList.size();
         log.debug("Получено {} счетов и для них рассчитано {} сумм накоплений.", n, m);
         if (n == m) {
             double totalSumm = 0;
-            Map<Account, Double> map = new TreeMap<>(Comparator.comparing(Account::getId));
+            Map<Account, Double> map = new ConcurrentHashMap<>(); // TreeMap<>(Comparator.comparing(Account::getId));
+
             for (int i = 0; i < accList.size(); i++) {
-                Account name = accList.get(i);
-                double summ = amountList.get(i);
-                summ = Math.round(summ * 100) / 100.0;
-                totalSumm += summ;
-                map.put(name, summ);
-                log.info("Для {} накоплено {}.", name, summ);
+                final int index = i;
+                threadPool.execute(() -> {
+                    Account name = accList.get(index);
+                    double summ = amountList.get(index);
+                    summ = Math.round(summ * 100) / 100.0;
+                    //totalSumm += summ;
+                    map.put(name, summ);
+                    log.info("Для {} накоплено {}.", name, summ);
+                });
             }
             SavingData result = new SavingData();
-            totalSumm = Math.round(totalSumm * 100) / 100.0;
+            TreeMap<Account, Double> sortedMap = new TreeMap<>(Comparator.comparing(Account::getId));
+            sortedMap.putAll(map);
+            result.setAccountsSavings(sortedMap);
             result.setCategoryName(catName);
-            result.setAccountsSavings(map);
+
+            totalSumm = sortedMap.values().stream()
+                    .filter(Objects::nonNull)
+                    .mapToDouble(Double::doubleValue).sum();
+
+            totalSumm = Math.round(totalSumm * 100) / 100.0;
             result.setSumm(totalSumm);
+
             return result;
         } else {
             log.error("Ошибка аггрегированных запросов с получением суммы накоплений для категории {}", catName);
