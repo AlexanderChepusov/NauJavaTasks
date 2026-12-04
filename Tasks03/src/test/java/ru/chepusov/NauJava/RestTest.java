@@ -1,2 +1,3 @@
-package ru.chepusov.NauJava;public class RestTest {
+package ru.chepusov.NauJava;
+public class RestTest {
 }
