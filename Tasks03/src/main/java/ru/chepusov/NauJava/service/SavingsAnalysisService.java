@@ -58,6 +58,7 @@ public class SavingsAnalysisService {
     }
 
     public SavingData fillSavingData(long id, String catName) throws Exception {
+        long start = System.currentTimeMillis();
         //сортируется по accounts_id внутри задачи
         CompletableFuture<List<Account>> accounts = CompletableFuture.supplyAsync(() -> {
             List<Account> accsList = opRep.getSavingAccountsForCategory(id,catName);
@@ -106,7 +107,9 @@ public class SavingsAnalysisService {
 
             totalSumm = Math.round(totalSumm * 100) / 100.0;
             result.setSumm(totalSumm);
-
+            System.out.println("Анализ расходных операций занял "
+                    + (System.currentTimeMillis() - start) + " мс.");
+            log.info("Анализ расходов занял {} мс.", System.currentTimeMillis() - start);
             return result;
         } else {
             log.error("Ошибка аггрегированных запросов с получением суммы накоплений для категории {}", catName);
