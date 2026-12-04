@@ -11,6 +11,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import ru.chepusov.NauJava.config.Config;
 import ru.chepusov.NauJava.entities.Category;
 import ru.chepusov.NauJava.entities.Operation;
 import ru.chepusov.NauJava.entities.User;
@@ -36,14 +37,23 @@ public class OperationWebController {
 
     private static final Logger log = LoggerFactory.getLogger(OperationWebController.class);
 
-    public OperationWebController(OperationRepository opRep, DataPrepareService dps, UserRepository userRep) {
+    private final Config config;
+
+    public OperationWebController(OperationRepository opRep, DataPrepareService dps, UserRepository userRep, Config config) {
         this.opRep = opRep;
         this.dps = dps;
         this.userRep = userRep;
+        this.config = config;
+    }
+
+    @GetMapping
+    public String showCurrentUserOperations(@AuthenticationPrincipal User user) {
+        long id = user.getId();
+        return "redirect:/operations/" + id;
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/")
+    @GetMapping("/all")
     public String showAllOperations(Model model){
         List<Operation> list = (List<Operation>) opRep.findAll();
         log.debug("Показываем {} операций.", list.size());
@@ -57,14 +67,6 @@ public class OperationWebController {
             log.error("{} #{} пытается посмотреть операции пользователя #{}", user.getLogin(), user.getId(),id);
             throw new AccessDeniedException("Вам недуступна данная операция");
         }
-
-//        CompletableFuture<List<Category>> future1 = CompletableFuture.supplyAsync(() -> {
-//            // Симулируем длительную задачу
-//            long startTime1 = System.currentTimeMillis();
-//            usersCount.set((int) userRep.count());
-//            time1.set(System.currentTimeMillis() - startTime1);
-//            return usersCount;
-//        });
         user = userRep.findById(id);
 
         model.addAttribute("catList", dps.prepareCategories());
@@ -74,17 +76,13 @@ public class OperationWebController {
         log.debug("Подготовлены данные для пользователя #{}", user.getId());
 
         List<Operation> list = opRep.findByUserId(id);
+        Collections.sort(list, Comparator.comparing(Operation::getDateTime).reversed());
         log.debug("У пользователя {} #{} найдено {} операций.", user.getLogin(), user.getId(), list.size());
 
-        System.out.println(list.size() + " ops found.");
-
-        Collections.sort(list, Comparator.comparing(Operation::getDateTime).reversed());
         model.addAttribute("operations", list);
 
-        //!!!!Че за фигня????
+        //Проверяем, есть ли операция для редактирования
         Operation op = (Operation)model.getAttribute("operation");
-        System.out.println("<----------Show by ID--------------> " + op);
-
         if (op == null)
             op = new Operation();
         model.addAttribute("operation", op);
@@ -108,29 +106,32 @@ public class OperationWebController {
 
     @PostMapping("/fillOperation")
     public  String fillOperationData(@AuthenticationPrincipal User user , @RequestParam("opID") long id, RedirectAttributes redirectAttributes) {
-        System.out.println("!!!!!!    OPERATION ID = " + id);
-        System.out.println("__________________________We are in fillOperation_______________________");
+        log.info("FIL_OPERATION:: User#{} редактерует операцию №{}", user.getId(), id);
+
         if (!opRep.getUserOperationsIdList(user.getId()).contains(id)) {
-            System.out.println("Попытка исправить чужую операцию!!!!");
-            //LOG
+            System.out.println();
+            log.error("#{} пытается исправить чужую операцию №{}!", user.getId(), id);
         }
 
+        //корректно ли редактирование операции?
         Operation operation = opRep.findByIdAndUser_Id(id, user.getId()).orElse(new Operation());// findById(id).orElse(new Operation());
-        System.out.println("Current DT = " + operation.getDateTime());
+        //DEBUGSystem.out.println("Current DT = " + operation.getDateTime());
+
+        //устаканиваем вопросы со временем: если нет даты или редактирование недопустимо,
+        //  то вставляем текущий момент времени
         if (operation.getDateTime() == null) {
             operation.setDateTime(OffsetDateTime.now());
-            System.out.println("INSERT NOW-time");
         }
         LocalDateTime ldt = operation.getDateTime().toLocalDateTime();
-        System.out.println("Local DT:" + ldt);
-        System.out.println("Operation:\n\t" + operation + "\n");
+        //DEBUG System.out.println("Local DT:" + ldt);
+        log.debug("Operation: {}", operation);
         redirectAttributes.addFlashAttribute("operation", operation);
 
         return "redirect:/operations/" + user.getId();
     }
 
     @PostMapping("/new")
-    //@ResponseStatus(HttpStatus.CREATED)
+    //for REST!!! @ResponseStatus(HttpStatus.CREATED)
     public String addNewOperation(@AuthenticationPrincipal User user, Model model
             , @ModelAttribute Operation operation, @RequestParam String caty,
                                   @RequestParam String dt) {
@@ -140,9 +141,8 @@ public class OperationWebController {
         operation.setUser(user);
         operation.setCategory(dps.getCategoryByName(caty));
 
-        System.out.println(operation);
-
         opRep.save(operation);
+        log.info("Добавлена операция {}", operation);
 
         model.addAttribute("catList", dps.prepareCategories());
         model.addAttribute("accList", user.getAccounts()); //dps.getUserAccounts(user.getId()));
@@ -155,40 +155,33 @@ public class OperationWebController {
     }
 
     public OffsetDateTime convertToODT(String dt) {
+        log.debug("Конвертируем время...");
         OffsetDateTime odt;
         if (dt.isEmpty() || dt == null) {
             LocalDateTime ldt = LocalDateTime.now();
-            odt = OffsetDateTime.of(ldt, ZoneOffset.ofHours(0));
+            odt = OffsetDateTime.of(ldt, ZoneOffset.ofHours(config.getTimeZone()));
             ZoneOffset zo = odt.getOffset();
-            //System.out.println("<><><><><><>" + odt);
-//            odt = odt.withOffsetSameInstant(ZoneOffset.of("+00:00"));
-//            System.out.println("<><><><><><>" + odt);
-//            odt = odt.withOffsetSameInstant(ZoneOffset.of("-05:00"));
-//            System.out.println("<><><><><><>" + odt);
         } else {
             LocalDateTime dateTime = LocalDateTime.parse(dt);
-            ZoneOffset offset = ZoneOffset.ofHours(0);
+            ZoneOffset offset = ZoneOffset.ofHours(config.getTimeZone());
             odt = OffsetDateTime.of(dateTime, offset);
         }
         return odt;
     }
 
     @PostMapping("/newCat")
-    //@ResponseStatus(HttpStatus.CREATED)
     public String addNewCategory(@AuthenticationPrincipal User user, @RequestParam String catName, @RequestParam String percentage, @RequestParam String type) {
         Category category = dps.addNewCategory(catName, percentage, type); //new Category();
-
-        System.out.println(category + ", " + category.getPercentage() + "%, type - " + category.getType());
-
-        System.out.println();
+        log.info("Пользователем #{} добавлена категория {}", user.getId(), category);
+        //System.out.println(category + ", " + category.getPercentage() + "%, type - " + category.getType());
         return "redirect:/operations/" + user.getId();
     }
 
     @DeleteMapping("/delete/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public String deleteOperation(@PathVariable("id") long id) {
+    public String deleteOperation(@PathVariable("id") long id, @AuthenticationPrincipal User user) {
+        log.info("Пользователем #{} удалена операция №{}", user.getId(), id);
         opRep.deleteById(id);
         return "redirect:/operations/";
     }
-
 }

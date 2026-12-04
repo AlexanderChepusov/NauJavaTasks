@@ -14,11 +14,10 @@
     <span th:text="|Вы авторизовались как ${currentUser?.getFirstName()} ${currentUser?.lastName}, ${currentUser.age} лет. |">User data...</span> <br>
     <!--span th:text="|Зашифрованный пароль хранится в виде ${currentUser.password}|">Pass...</span-->
     <div th:text="|Роли пользователя: ${currentUser.roles}|">Other data...</div>
-    <br>
-    <!-- <p th:text="|Ваши счета: |">Other data...</p><br> -->
+
     <div><h3>Ваши счета:</h3>
         <span th:each="acc : ${currentUser.accounts}">
-            <span th:text="${acc.name}">smth...</span><br>
+            <span th:text="|${acc.name}   (${acc.type})   #${acc.id}|">smth...</span><br>
         </span>
     </div>
     <br>
@@ -40,6 +39,7 @@
     <p>
     <table>
         <tr>
+            <!--Выход и прочая навигация-->
             <td>
                 <form th:action="@{/home}" method="get">
                     <button type="submit">Домой</button>
@@ -50,7 +50,6 @@
                 <form th:action="@{/logout}" method="post">
                     <button type="submit">Выйти</button>
                 </form><br>
-                <!--Выход и прочая навигация-->
             </td>
         </tr>
     </table>

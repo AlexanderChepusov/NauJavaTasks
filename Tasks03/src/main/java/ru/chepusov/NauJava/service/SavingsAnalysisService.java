@@ -22,7 +22,6 @@ public class SavingsAnalysisService {
     private final OperationRepository opRep;
     private final AccountRepository accRep;
     private final DataPrepareService dps;
-
     private final ExecutorService threadPool;
     private static final Logger log = LoggerFactory.getLogger(SavingsAnalysisService.class);
 
@@ -40,9 +39,9 @@ public class SavingsAnalysisService {
     }
 
     public List<SavingData> getSavingsData(long id) {
-        log.debug("GetSavingsData for User#{}", id);
+        long start = System.currentTimeMillis();
         List<String> categories = getUserCategories(id);
-        log.debug("Собираем данные для {} категорий.", categories.size());
+        log.debug("Собираем данные для {} накоплений пользователя #{}.", categories.size(), id);
         List<SavingData> result = new ArrayList<>();
         for (String x : categories) {
             try {
@@ -53,19 +52,17 @@ public class SavingsAnalysisService {
                 log.error("Ошибка получения данных накоплений для категории {}, пользователя №{}", x, id);
                 System.out.println(e.getMessage());
                 e.printStackTrace();
-            }
+                }
         }
-         return result;
+        log.info("Анализ накоплений занял {} мс.", System.currentTimeMillis() - start);
+        return result;
     }
 
     public SavingData fillSavingData(long id, String catName) throws Exception {
-        long start = System.currentTimeMillis();
-        List<Account> list2 = opRep.getSavingAccountsForCategory(id,catName);
-        log.debug("В синхроне найдено {} счетов.", list2.size());
         //сортируется по accounts_id внутри задачи
         CompletableFuture<List<Account>> accounts = CompletableFuture.supplyAsync(() -> {
             List<Account> accsList = opRep.getSavingAccountsForCategory(id,catName);
-            log.debug("Найдено {} счетов.", accsList.size());
+            log.debug("Для {} найдено {} счетов.", catName, accsList.size());
             if (accsList != null) {
                 accsList.sort(Comparator.comparing(Account::getId));
             }
@@ -83,38 +80,25 @@ public class SavingsAnalysisService {
 
         int n = accList.size();
         int m = amountList.size();
-        log.debug("Получено {} счетов и для них рассчитано {} сумм накоплений.", n, m);
+        log.debug("В категории {} получено {} счетов и для них рассчитано {} сумм накоплений.", catName, n, m);
         if (n == m) {
             double totalSumm = 0;
-            Map<Account, Double> map = new ConcurrentHashMap<>(); // TreeMap<>(Comparator.comparing(Account::getId));
+            Map<Account, Double> map = new TreeMap<>(Comparator.comparing(Account::getId));
 
             for (int i = 0; i < accList.size(); i++) {
-                final int index = i;
-                threadPool.execute(() -> {
-                    Account name = accList.get(index);
-                    double summ = amountList.get(index);
-                    summ = Math.round(summ * 100) / 100.0;
-                    log.debug("В категории {}", catName);
-                    //totalSumm += summ;
-                    map.put(name, summ);
-                    log.info("Для {} накоплено {} в {}.", catName, summ, name);
-                });
+                Account name = accList.get(i);
+                double summ = amountList.get(i);
+                summ = Math.round(summ * 100) / 100.0;
+                totalSumm += summ;
+                map.put(name, summ);
+                log.info("Для {} накоплено {} в {}.", catName, totalSumm, name);
             }
+
             SavingData result = new SavingData();
-            TreeMap<Account, Double> sortedMap = new TreeMap<>(Comparator.comparing(Account::getId));
-            sortedMap.putAll(map);
-            result.setAccountsSavings(sortedMap);
+            result.setAccountsSavings(map);
             result.setCategoryName(catName);
-
-            totalSumm = sortedMap.values().stream()
-                    .filter(Objects::nonNull)
-                    .mapToDouble(Double::doubleValue).sum();
-
             totalSumm = Math.round(totalSumm * 100) / 100.0;
             result.setSumm(totalSumm);
-            System.out.println("Анализ расходных операций занял "
-                    + (System.currentTimeMillis() - start) + " мс.");
-            log.info("Анализ расходов занял {} мс.", System.currentTimeMillis() - start);
             return result;
         } else {
             log.error("Ошибка аггрегированных запросов с получением суммы накоплений для категории {}", catName);

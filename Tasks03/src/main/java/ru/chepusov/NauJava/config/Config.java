@@ -11,6 +11,16 @@ public class Config
     private String name;
     private String version;
 
+    private int timeZone;
+
+    public int getTimeZone() {
+        return timeZone;
+    }
+
+    public void setTimeZone(int timeZone) {
+        this.timeZone = timeZone;
+    }
+
     public String getName() {
         return name;
     }
