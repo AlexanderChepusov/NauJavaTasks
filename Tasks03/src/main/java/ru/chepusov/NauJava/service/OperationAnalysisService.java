@@ -38,7 +38,7 @@ public class OperationAnalysisService {
                         .summaryStatistics();
 
                 data[i][0] = cats.get(i);
-                data[i][1] = String.valueOf(ds.getSum());
+                data[i][1] = String.valueOf(Math.round(ds.getSum() * 100) / 100.0);
                 data[i][2] = String.valueOf(Math.round(ds.getAverage() * 100) / 100.0);
                 data[i][3] = String.valueOf(ds.getCount());
             }
