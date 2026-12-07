@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
  * и связывает учетную запись с набором финансовых операций.
  * У пользователя может быть несколько счетов (в разных банках,
  * накопительный, дебетовый).
+ * Реализует интерфейс UserDetails для работы со Spring Security.
  * К пользователю привязаны роли,по умолчанию - USER.
  * </p>
  */
@@ -53,6 +54,8 @@ public class User implements UserDetails {
     @ColumnTransformer(write = "?::text[]")
     private List<Role> roles = new ArrayList<>();
 
+
+    //Проверка для отображения в шаблоне информации только для администратора
     public boolean isAdmin() {
         return roles.contains(Role.ADMIN);
     }
@@ -138,6 +141,8 @@ public class User implements UserDetails {
                 //+ roles.stream().forEach(System.out::println + " ");
     }
 
+
+    //Устанавливает набор привилегий пользователя по списку ролей
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         List<String> userRolesList = roles.stream().map(role -> role.name()).collect(Collectors.toList()); //toList();

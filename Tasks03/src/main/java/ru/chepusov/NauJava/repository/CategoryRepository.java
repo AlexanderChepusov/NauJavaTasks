@@ -7,6 +7,12 @@ import ru.chepusov.NauJava.entities.Category;
 
 import java.util.List;
 
+/**
+ * Репозиторий для категорий.
+ * <p>
+ * Извлекает из БД объект категории по ее названию.
+ * </p>
+ */
 @RepositoryRestResource
 public interface CategoryRepository extends CrudRepository<Category, Integer> {
     Category findByName(String name);

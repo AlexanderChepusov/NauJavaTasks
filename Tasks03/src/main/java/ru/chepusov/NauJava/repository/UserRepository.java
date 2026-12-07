@@ -7,6 +7,14 @@ import ru.chepusov.NauJava.entities.User;
 
 import java.util.List;
 
+/**
+ * Репозиторий пользователей.
+ * <p>
+ * Основная функция - нахождение пользователя по ID или по логину.
+ * Поиск по логину осуществляется независимо от регистра.
+ * При создании пользователя его логин записывается в нижнем регистре.
+ * </p>
+ */
 @RepositoryRestResource //(path = "rest/users")
 public interface UserRepository extends CrudRepository<User, Integer> {
     User findById(long id);

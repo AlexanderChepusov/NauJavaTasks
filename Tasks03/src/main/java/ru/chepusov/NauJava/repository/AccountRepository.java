@@ -8,6 +8,13 @@ import ru.chepusov.NauJava.entities.Account;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Репозиторий банковских счетов.
+ * <p>
+ *     Репозиторий для работы со счетами через БД.
+ *     База извлекает счета по ID пользователя или номеру (ID) счета.
+ * </p>
+ */
 
 @RepositoryRestResource
 public interface AccountRepository extends CrudRepository<Account, Long> {

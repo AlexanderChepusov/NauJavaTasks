@@ -12,6 +12,17 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+/**
+ * Репозиторий финансовыых операций.
+ * <p>
+ *     Осуществляет извлечение финансовых операций и связанных
+ *     объектов (пользователя, счет, магазин) из соответствующих
+ *     таблиц БД.
+ *     Поиск по категории осуществляется в нижнем регистре,
+ *     чтобы избежать проблем работы Hibernate с прописными
+ *     и строчными буквами.
+ * </p>
+ */
 @RepositoryRestResource
 public interface OperationRepository extends CrudRepository<Operation, Long> {
 
@@ -48,21 +59,14 @@ public interface OperationRepository extends CrudRepository<Operation, Long> {
 
     Optional<Operation> findByIdAndUser_Id(long opId, long userId);
 
-
-
-
-
-
-
-
-    //List<Category> findCategoryByUserIdOrderByCategory_Name(long id);
-
     @Query("SELECT o FROM Operation o join o.category c where c.name = :cat ")
     List<Operation> findByCat(@Param("cat") String cat);
 
     /* Пробные методы для задания к лекции 4 по ДБ
     List<Operation> findByAmountGreaterThan(double price);
     List<Operation> findByAmountLessThan(double price);
+
+    //List<Category> findCategoryByUserIdOrderByCategory_Name(long id);
 
     //    @Query("SELECT o FROM Operation  where o.category.name = :cat ")
     //    List<Operation> findByCat(@Param("cat") String cat);

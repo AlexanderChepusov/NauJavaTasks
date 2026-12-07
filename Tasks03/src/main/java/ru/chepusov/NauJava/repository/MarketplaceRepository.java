@@ -6,6 +6,13 @@ import ru.chepusov.NauJava.entities.Marketplace;
 
 import java.util.List;
 
+/**
+ * Репозиторий магазинов.
+ * <p>
+ * Используется для хранения и работы с торговыми точками.
+ * Извлекает объект по имеющимся полям класса.
+ * </p>
+ */
 @RepositoryRestResource
 public interface MarketplaceRepository extends CrudRepository<Marketplace, Integer> {
     List<Marketplace> findByAddress(String address);
