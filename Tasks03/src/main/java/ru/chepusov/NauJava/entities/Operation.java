@@ -4,6 +4,13 @@ import jakarta.persistence.*;
 
 import java.time.OffsetDateTime;
 
+/**
+ * Сущность "финансовая операция".
+ * <p>
+ * Сущность связана с основной таблицей для анализа - с набором операций пользователя.
+ * Каждая операция прявязана к конкретному пользователю, банковскому счету и магазину.
+ * </p>
+ */
 @Entity
 @Table(name = "operations")
 public class Operation {

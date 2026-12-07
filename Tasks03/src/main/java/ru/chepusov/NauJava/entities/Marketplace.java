@@ -2,6 +2,15 @@ package ru.chepusov.NauJava.entities;
 
 import jakarta.persistence.*;
 
+/**
+ * Сущность "магазин".
+ * <p>
+ * Хранит следующие данные о точке продаж:
+ * - название магазина,
+ * - адрес магазина,
+ * - время работы.
+ * </p>
+ */
 @Entity
 @Table(name = "marketplaces")
 

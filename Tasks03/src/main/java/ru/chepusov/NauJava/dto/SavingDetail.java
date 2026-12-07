@@ -6,8 +6,20 @@ import java.util.Comparator;
 import java.util.Map;
 import java.util.TreeMap;
 
+/**
+ * Информация для анализа накоплений.
+ * <p>
+ *     Класс используется для передачи проанализрованных данных
+ *     о накоплениях в опреелнной категории в шаблон представления
+ *     через контроллер.
+ *     Класс подсчитывает суммарные накопления на заданную цель.
+ *     Также указывает, сколько и на каких счетах накоплено в данной категории.
+ * </p>
+ */
 public class SavingDetail {
     private String categoryName;
+
+    //Сопоставляет счет и сумму на нем для данного накопления
     private Map<Account, Double> accountsSavings = new TreeMap<>(Comparator.comparing(Account::getId));
 
     private double summ;

@@ -14,6 +14,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
+/**
+ * Сущность "пользователь".
+ * <p>
+ * Хранит имя, фамилию, уникальный логин для доступа к системе
+ * и связывает учетную запись с набором финансовых операций.
+ * У пользователя может быть несколько счетов (в разных банках,
+ * накопительный, дебетовый).
+ * К пользователю привязаны роли,по умолчанию - USER.
+ * </p>
+ */
 @Entity
 @Table(name = "users")
 public class User implements UserDetails {

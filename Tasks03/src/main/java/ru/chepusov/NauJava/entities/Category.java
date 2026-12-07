@@ -5,6 +5,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Locale;
 
+/**
+ * Сущность "категория покупок/накоплений".
+ * <p>
+ * Отражает
+ * - наименование категории расходов/накоплений;
+ * - процент кэшбека или накоплений;
+ * - тип категории: доходы/расходы/накопления.
+ * </p>
+ */
 @Entity
 @Table(name = "categories")
 public class Category {

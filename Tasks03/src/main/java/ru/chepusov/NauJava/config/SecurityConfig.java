@@ -10,6 +10,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import ru.chepusov.NauJava.service.UserAuthService;
 
+/**
+ * Бин конфигурации системы безопасности Spring.
+ * <p>
+ *     В данном узле создается бин кодирования паролей,
+ *     а также задается цепочка фильтров безопасноти.
+ *     В бин инжектируется сервис авторизации, реализующий
+ *     {@code UserDetail}
+ * </p>
+ */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -26,6 +35,19 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    /**
+     * Бин определяет цепочку фильтров безопасности Spring Security.
+     * <p>
+     *     Swagger-UI и операции удаления доступны только администратору.
+     *     Всем доступны только эндпоинты регистрации, входа в систему,
+     *     домашняя страница и просмотр имен пользователей.
+     *     Все остальные эндпоинты требуют аутентификации.
+     * </p>
+     *
+     * @param http обрабатываемый запрос
+     * @return сгенерированная цепочка фильтров
+     * @throws Exception исключения системы безопасности
+     */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
