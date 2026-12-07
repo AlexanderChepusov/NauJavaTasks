@@ -1,5 +1,7 @@
 package ru.chepusov.NauJava.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,6 +22,8 @@ public class AnalysisController {
     private final PaymentAnalysisService pas;
     private final SavingsAnalysisService sas;
 
+    private static final Logger log = LoggerFactory.getLogger(AnalysisController.class);
+
     public AnalysisController(PaymentAnalysisService pas, SavingsAnalysisService sas) {
         this.pas = pas;
         this.sas = sas;
@@ -29,6 +33,7 @@ public class AnalysisController {
     public String showPurchases(@AuthenticationPrincipal User user, Model model) {
         Long id = user.getId();
         List<PaymentDetail> data = pas.getOperationsPerCategory(id);
+        log.debug("Передаем в шаблон {} записей после анализа расходов.", data.size());
         model.addAttribute("data", data);
 
         double balance = pas.getBalance(id);
@@ -43,6 +48,7 @@ public class AnalysisController {
     public String showSavings(@AuthenticationPrincipal User user, Model model) {
         long id = user.getId();
         List<SavingDetail> list = sas.getSavingsData(id);
+        log.debug("Найдено {} категорий накоплений.", list.size());
         double totalSumm = list.stream().mapToDouble(o -> o.getSumm()).sum();
         //totalSumm = Math.round(totalSumm * 100) / 100.0;
 

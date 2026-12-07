@@ -19,24 +19,24 @@
 <div th:if="${balance} lt 0" style =" color: red; font-weight: bold">Вы в минусе! Вы потратили на [[${balance}]] больше, чем заработали!</div>
 <div th:if="${balance} == 0" style =" color: deepskyblue; font-weight: bold">Вы балансируете на нуле.</div>
 <br>
-<table border="1">
+<table border="1"  th:if="${not #lists.isEmpty(data)}">
   <thead>
   <tr>
-    <b>
       <th><label for="category">Категория</label></th>
       <th><label for="summ">Сумма расходов</label></th>
       <th><label for="average">Средний чек</label></th>
       <th><label for="count">Количество операций</label></th>
-    </b>
+      <th><label for="part">Доля в расходах</label></th>
   </tr>
   </thead>
   <tbody>
   <!-- Цикл по списку данных -->
-  <tr th:each="info : ${data}" th:if="${info[0]} != null">
-    <td  th:text="${info[0]}">категория</td>
-    <td th:text="${info[1]}">сумма</td>
-    <td th:text="${info[2]}">ср.чек</td>
-    <td th:text="${info[3]}">кол-во</td>
+  <tr th:each="info : ${data}">
+    <td  th:text="${info?.catName}">категория</td>
+    <td th:text="${info?.summ}">сумма</td>
+    <td th:text="${info?.average}">ср.чек</td>
+    <td th:text="${info?.count}">кол-во</td>
+    <td th:text="|${info?.part}%|">кол-во</td>
   </tr>
   </tbody>
 

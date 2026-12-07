@@ -21,6 +21,11 @@ public class PaymentDetail {
         this.catName = category.getName();
     }
 
+    //Возвращает долю расходов в данной категории
+    public double getPart() {
+        return Math.round(summ / totalPayment * 10000) / 100.0;
+    }
+
     public static double getTotalPayment() {
         return Math.round(totalPayment * 100) / 100.0;
     }
@@ -55,7 +60,7 @@ public class PaymentDetail {
 
     @Override
     public String toString() {
-        return "Payment detail for" +
+        return "Payment detail for " +
                  catName + " category: " +
                 "summ = " + summ +
                 ", average = " + average +

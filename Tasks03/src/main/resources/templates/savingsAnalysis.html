@@ -16,7 +16,7 @@
 <table border="1" >
     <tr>
             <th th:each="saving : ${savingsList}" >
-                <b><span th:text="${saving.categoryName}" style="color: white; background-color: lightpink; padding: 1px 4px;">Категория</span></b><br>
+                <b><span th:text="${saving.categoryName}" style="color: white; background-color: #92c0e3; padding: 1px 4px;">Категория</span></b><br>
                 <span th:text="|TOTAL: $${saving.summ}|">Сумма</span><br>
                 <br>
                 <div align="left" th:each="acc : ${saving.accountsSavings}"

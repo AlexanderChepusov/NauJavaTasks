@@ -33,15 +33,17 @@ public class PaymentAnalysisService {
         List<PaymentDetail> paymentsList = new ArrayList<>();
 
         for(String x : cats) {
-            PaymentDetail pd = new PaymentDetail(catRep.findByName(x));
-
             List<Operation> ops = opRep.findByUser_IdAndCategory_NameIgnoreCaseAndType(
                     id, x, "payment");
+            log.debug("Найдено {} операций для категории {}.", ops.size(), x);
 //            DoubleStream ds = (DoubleStream) ops.stream().map(op -> op.getAmount()).toList();
 //            DoubleSummaryStatistics stats = ds.collect(DoubleSummaryStatistics::new,
 //                    DoubleSummaryStatistics::accept,
 //                    DoubleSummaryStatistics::combine);
             if (!ops.isEmpty() && ops != null) {
+                PaymentDetail pd = new PaymentDetail(catRep.findByName(x));
+                log.debug("Создана единица анализа расходов для категории {}.", x);
+
                 DoubleSummaryStatistics ds = ops.stream()
                         .mapToDouble(op -> op.getAmount()) // используем mapToDouble
                         .summaryStatistics();
@@ -65,26 +67,17 @@ public class PaymentAnalysisService {
 
                 paymentsList.add(pd);
                 log.debug("В список внесены данные по категории: {}", pd);
-            } else {
-                return Collections.emptyList();
             }
         }
         log.debug("Обработаны {} категорий, итоговый расход - {}"
                 , paymentsList.size(), PaymentDetail.getTotalPayment());
-        return paymentsList;
-
-    }
-
-    static void printArr(String[][] data){ //}, List<Category> list) {
-        int i =0;
-        for (String[] x : data ) {
-            //System.out.print(list.get(i++) + ": ");
-            for (String y : x) {
-                System.out.print(y + "\t");
-            }
-            System.out.println();
+        if (paymentsList.size() != 0) {
+            return paymentsList;
+        } else {
+            return Collections.emptyList();
         }
     }
+
 
     public double getBalance(long id) {
         Double income = getIncome(id);
@@ -92,6 +85,7 @@ public class PaymentAnalysisService {
 
         double result = income - payment;
         result = Math.round(result * 100) / 100.0;
+        log.debug("Баланс = {}", result);
         return result;
     }
 
@@ -101,6 +95,7 @@ public class PaymentAnalysisService {
             income = Double.valueOf(0);
         }
         income = Math.round(income * 100) / 100.0;
+        log.debug("Суммарный доход = {}", income);
         return income;
     }
 
@@ -110,6 +105,7 @@ public class PaymentAnalysisService {
             payment = Double.valueOf(0);
         }
         payment = Math.round(payment * 100) / 100.0;
+        log.debug("Суммарный расход = {}", payment);
         return payment;
     }
 
