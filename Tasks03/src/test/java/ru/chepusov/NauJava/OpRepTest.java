@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import ru.chepusov.NauJava.dto.PaymentDetail;
 import ru.chepusov.NauJava.repository.OperationRepository;
 import ru.chepusov.NauJava.service.PaymentAnalysisService;
 
@@ -26,14 +27,12 @@ public class OpRepTest {
     public void queryTest() {
         System.out.println("----------------QUERY TEST----------------");
         int id= 13;
-        String data[][] = oas.getOperationsPerCategory(id);
-        for (String[] x : data) {
-            for (String y : x) {
-                System.out.print(y + " ");
-            }
+        List<PaymentDetail> list = oas.getOperationsPerCategory(id);
+        for (PaymentDetail x : list) {
+            System.out.print(x.getCatName() + " ");
             System.out.println();
         }
-        Assertions.assertEquals(5, data.length);
+        Assertions.assertEquals(5, list.size());
     }
 
     @Test

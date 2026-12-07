@@ -5,6 +5,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import ru.chepusov.NauJava.dto.PaymentDetail;
 import ru.chepusov.NauJava.dto.SavingDetail;
 import ru.chepusov.NauJava.entities.User;
 import ru.chepusov.NauJava.service.PaymentAnalysisService;
@@ -16,25 +17,25 @@ import java.util.List;
 @Controller
 @RequestMapping("/analysis")
 public class AnalysisController {
-    private final PaymentAnalysisService oas;
+    private final PaymentAnalysisService pas;
     private final SavingsAnalysisService sas;
 
-    public AnalysisController(PaymentAnalysisService oas, SavingsAnalysisService sas) {
-        this.oas = oas;
+    public AnalysisController(PaymentAnalysisService pas, SavingsAnalysisService sas) {
+        this.pas = pas;
         this.sas = sas;
     }
 
     @GetMapping("/purchases")
     public String showPurchases(@AuthenticationPrincipal User user, Model model) {
         Long id = user.getId();
-        String[][] data = oas.getOperationsPerCategory(id);
+        List<PaymentDetail> data = pas.getOperationsPerCategory(id);
         model.addAttribute("data", data);
 
-        double balance = oas.getBalance(id);
+        double balance = pas.getBalance(id);
         balance = Math.round(balance * 100) / 100.0;
         model.addAttribute("balance", balance);
-        model.addAttribute("income", oas.getIncome(id));
-        model.addAttribute("payment", oas.getPayment(id));
+        model.addAttribute("income", pas.getIncome(id));
+        model.addAttribute("payment", pas.getPayment(id));
         return "purchaseAnalysis";
     }
 

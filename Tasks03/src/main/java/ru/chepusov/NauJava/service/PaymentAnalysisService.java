@@ -1,30 +1,40 @@
 package ru.chepusov.NauJava.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import ru.chepusov.NauJava.dto.PaymentDetail;
 import ru.chepusov.NauJava.entities.Operation;
+import ru.chepusov.NauJava.repository.CategoryRepository;
 import ru.chepusov.NauJava.repository.OperationRepository;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.DoubleSummaryStatistics;
 import java.util.List;
 
 @Service
 public class PaymentAnalysisService {
     private final OperationRepository opRep;
+    private final CategoryRepository catRep;
+    private static final Logger log = LoggerFactory.getLogger(PaymentAnalysisService.class);
 
-    public PaymentAnalysisService(OperationRepository opRep) {
+    public PaymentAnalysisService(OperationRepository opRep, CategoryRepository catRep) {
         this.opRep = opRep;
+        this.catRep = catRep;
     }
 
-    public String[][] getOperationsPerCategory(long id) { //Map<Category, Operation>
+    public List<PaymentDetail> getOperationsPerCategory(long id) { //Map<Category, Operation>
         //List<Category> cats2 = opRep.findCategoryByUserIdOrderByCategory_Name(id);
         List<String> cats = opRep.getUserCategorises(id);
         int n = cats.size();
-        //Array{"сумма", "количество операций", "средний чек"}
-        String data[][] = new String[n][4];
-        int i = 0;
-        //LOG
-        //System.out.println("Найдено " + n + " категорий пользователя №" + id);
+        log.debug("У пользователя {} найдены расходы в {} категориях.", id, n);
+
+        List<PaymentDetail> paymentsList = new ArrayList<>();
+
         for(String x : cats) {
+            PaymentDetail pd = new PaymentDetail(catRep.findByName(x));
+
             List<Operation> ops = opRep.findByUser_IdAndCategory_NameIgnoreCaseAndType(
                     id, x, "payment");
 //            DoubleStream ds = (DoubleStream) ops.stream().map(op -> op.getAmount()).toList();
@@ -36,16 +46,32 @@ public class PaymentAnalysisService {
                         .mapToDouble(op -> op.getAmount()) // используем mapToDouble
                         .summaryStatistics();
 
-                data[i][0] = cats.get(i);
-                data[i][1] = String.valueOf(Math.round(ds.getSum() * 100) / 100.0);
-                data[i][2] = String.valueOf(Math.round(ds.getAverage() * 100) / 100.0);
-                data[i][3] = String.valueOf(ds.getCount());
+                //запись названия категории - уже сделано в конструкторе
+                //data[i][0] = cats.get(i);
+
+                //записываем сумму расходов в категории
+                //data[i][1] = String.valueOf(Math.round(ds.getSum() * 100) / 100.0);
+                pd.setSumm(ds.getSum());
+
+                //записываем средний чек
+                //data[i][2] = String.valueOf(Math.round(ds.getAverage() * 100) / 100.0);
+                pd.setAverage(ds.getAverage());
+
+                //записываем количество операций
+                //data[i][3] = String.valueOf(ds.getCount());
+                pd.setCount(ds.getCount());
+
+                PaymentDetail.setTotalPayment(PaymentDetail.getTotalPayment() + ds.getSum());
+
+                paymentsList.add(pd);
+                log.debug("В список внесены данные по категории: {}", pd);
+            } else {
+                return Collections.emptyList();
             }
-            i++;
         }
-        //printArr(data) ;//, cats);
-        //Map<Category, Operation> map = new TreeMap<>();
-        return data;
+        log.debug("Обработаны {} категорий, итоговый расход - {}"
+                , paymentsList.size(), PaymentDetail.getTotalPayment());
+        return paymentsList;
 
     }
 

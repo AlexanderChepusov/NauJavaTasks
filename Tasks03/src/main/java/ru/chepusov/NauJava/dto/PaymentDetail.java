@@ -7,9 +7,14 @@ public class PaymentDetail {
     private final Category category;
 
     private String catName;
+
+    public String getCatName() {
+        return catName;
+    }
+
     private double summ;
     private double average;
-    private int count;
+    private long count;
 
     public PaymentDetail(Category category) {
         this.category = category;
@@ -40,11 +45,20 @@ public class PaymentDetail {
         this.average = average;
     }
 
-    public int getCount() {
+    public long getCount() {
         return count;
     }
 
-    public void setCount(int count) {
+    public void setCount(long count) {
         this.count = count;
+    }
+
+    @Override
+    public String toString() {
+        return "Payment detail for" +
+                 catName + " category: " +
+                "summ = " + summ +
+                ", average = " + average +
+                ", count = " + count + ".";
     }
 }
