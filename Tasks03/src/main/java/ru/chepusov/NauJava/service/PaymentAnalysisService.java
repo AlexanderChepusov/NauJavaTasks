@@ -1,7 +1,6 @@
 package ru.chepusov.NauJava.service;
 
 import org.springframework.stereotype.Service;
-import ru.chepusov.NauJava.entities.Category;
 import ru.chepusov.NauJava.entities.Operation;
 import ru.chepusov.NauJava.repository.OperationRepository;
 
@@ -9,10 +8,10 @@ import java.util.DoubleSummaryStatistics;
 import java.util.List;
 
 @Service
-public class OperationAnalysisService {
+public class PaymentAnalysisService {
     private final OperationRepository opRep;
 
-    public OperationAnalysisService(OperationRepository opRep) {
+    public PaymentAnalysisService(OperationRepository opRep) {
         this.opRep = opRep;
     }
 

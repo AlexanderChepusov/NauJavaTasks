@@ -1,10 +1,12 @@
-package ru.chepusov.NauJava.entities;
+package ru.chepusov.NauJava.dto;
+
+import ru.chepusov.NauJava.entities.Account;
 
 import java.util.Comparator;
 import java.util.Map;
 import java.util.TreeMap;
 
-public class SavingData {
+public class SavingDetail {
     private String categoryName;
     private Map<Account, Double> accountsSavings = new TreeMap<>(Comparator.comparing(Account::getId));
 

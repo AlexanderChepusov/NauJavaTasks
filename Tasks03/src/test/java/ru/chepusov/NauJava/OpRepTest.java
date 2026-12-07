@@ -1,15 +1,11 @@
 package ru.chepusov.NauJava;
 
-import io.restassured.internal.common.assertion.Assertion;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.core.task.SimpleAsyncTaskExecutor;
-import ru.chepusov.NauJava.entities.Category;
-import ru.chepusov.NauJava.entities.User;
 import ru.chepusov.NauJava.repository.OperationRepository;
-import ru.chepusov.NauJava.service.OperationAnalysisService;
+import ru.chepusov.NauJava.service.PaymentAnalysisService;
 
 import java.util.List;
 
@@ -17,10 +13,10 @@ import java.util.List;
 public class OpRepTest {
 
     private final OperationRepository opRep;
-    private final OperationAnalysisService oas;
+    private final PaymentAnalysisService oas;
 
     @Autowired
-    public OpRepTest(OperationRepository opRep, OperationAnalysisService oas) {
+    public OpRepTest(OperationRepository opRep, PaymentAnalysisService oas) {
         this.opRep = opRep;
         this.oas = oas;
     }

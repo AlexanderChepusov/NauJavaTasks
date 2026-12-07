@@ -1,0 +1,50 @@
+package ru.chepusov.NauJava.dto;
+
+import ru.chepusov.NauJava.entities.Category;
+
+public class PaymentDetail {
+    private static double totalPayment;
+    private final Category category;
+
+    private String catName;
+    private double summ;
+    private double average;
+    private int count;
+
+    public PaymentDetail(Category category) {
+        this.category = category;
+        this.catName = category.getName();
+    }
+
+    public static double getTotalPayment() {
+        return Math.round(totalPayment * 100) / 100.0;
+    }
+
+    public static void setTotalPayment(double totalPayment) {
+        PaymentDetail.totalPayment = totalPayment;
+    }
+
+    public double getSumm() {
+        return Math.round(summ * 100) / 100.0;
+    }
+
+    public void setSumm(double summ) {
+        this.summ = summ;
+    }
+
+    public double getAverage() {
+        return Math.round(average * 100) / 100.0;
+    }
+
+    public void setAverage(double average) {
+        this.average = average;
+    }
+
+    public int getCount() {
+        return count;
+    }
+
+    public void setCount(int count) {
+        this.count = count;
+    }
+}

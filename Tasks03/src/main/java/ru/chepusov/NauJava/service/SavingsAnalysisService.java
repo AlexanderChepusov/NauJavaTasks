@@ -4,17 +4,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import ru.chepusov.NauJava.entities.Account;
-import ru.chepusov.NauJava.entities.SavingData;
+import ru.chepusov.NauJava.dto.SavingDetail;
 import ru.chepusov.NauJava.repository.AccountRepository;
 import ru.chepusov.NauJava.repository.OperationRepository;
 import ru.chepusov.NauJava.repository.UserRepository;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 public class SavingsAnalysisService {
@@ -34,15 +31,15 @@ public class SavingsAnalysisService {
         this.threadPool = threadPool;
     }
     public List<String> getUserCategories(long id) {
-        log.info("Запустился сбор категорий для User#{}", id);
+        log.info("Запустился сбор категорий накоплений для User#{}", id);
         return opRep.getUserSavingCategorises(id);
     }
 
-    public List<SavingData> getSavingsData(long id) {
+    public List<SavingDetail> getSavingsData(long id) {
         long start = System.currentTimeMillis();
         List<String> categories = getUserCategories(id);
         log.debug("Собираем данные для {} накоплений пользователя #{}.", categories.size(), id);
-        List<SavingData> result = new ArrayList<>();
+        List<SavingDetail> result = new ArrayList<>();
         for (String x : categories) {
             try {
                 result.add(fillSavingData(id, x));
@@ -58,7 +55,7 @@ public class SavingsAnalysisService {
         return result;
     }
 
-    public SavingData fillSavingData(long id, String catName) throws Exception {
+    public SavingDetail fillSavingData(long id, String catName) throws Exception {
         //сортируется по accounts_id внутри задачи
         CompletableFuture<List<Account>> accounts = CompletableFuture.supplyAsync(() -> {
             List<Account> accsList = opRep.getSavingAccountsForCategory(id,catName);
@@ -94,7 +91,7 @@ public class SavingsAnalysisService {
                 log.info("Для {} накоплено {} в {}.", catName, totalSumm, name);
             }
 
-            SavingData result = new SavingData();
+            SavingDetail result = new SavingDetail();
             result.setAccountsSavings(map);
             result.setCategoryName(catName);
             totalSumm = Math.round(totalSumm * 100) / 100.0;
