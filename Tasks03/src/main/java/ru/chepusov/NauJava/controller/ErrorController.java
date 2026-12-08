@@ -29,6 +29,16 @@ public class ExceptionControllerAdvice
    }
 }
  */
+
+/**
+ * Контроллер обработки исключений.
+ * <p>
+ *     Контроллер обеспечивает удобный вывод сообщения об ошибке,
+ *     без лишней информации от Spring и Thymeleaf.
+ *     Позволяет настроить обработку разных исключений.
+ *     Использует для работы класс {@code AppException}.
+ * </p>
+ */
 @ControllerAdvice
 public class ErrorController {
     @ExceptionHandler(java.lang.Exception.class)

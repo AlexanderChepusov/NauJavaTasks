@@ -15,6 +15,15 @@ import ru.chepusov.NauJava.service.SavingsAnalysisService;
 
 import java.util.List;
 
+/**
+ * Контроллер для финансового анализа.
+ * <p>
+ *     Реализует 2 эндпоинта: для получения резульатов анализа
+ *     расходов и доходов. Для текущего пользователя с помощью
+ *     соответствующих сервисо формируются списки объектов анализа,
+ *     которые помещаются в модель - и данные отображаются шаблоном.
+ * </p>
+ */
 
 @Controller
 @RequestMapping("/analysis")
@@ -35,10 +44,7 @@ public class AnalysisController {
         List<PaymentDetail> data = pas.getOperationsPerCategory(id);
         log.debug("Передаем в шаблон {} записей после анализа расходов.", data.size());
         model.addAttribute("data", data);
-
-        double balance = pas.getBalance(id);
-        balance = Math.round(balance * 100) / 100.0;
-        model.addAttribute("balance", balance);
+        model.addAttribute("balance", pas.getBalance(id));
         model.addAttribute("income", pas.getIncome(id));
         model.addAttribute("payment", pas.getPayment(id));
         return "purchaseAnalysis";
@@ -49,8 +55,9 @@ public class AnalysisController {
         long id = user.getId();
         List<SavingDetail> list = sas.getSavingsData(id);
         log.debug("Найдено {} категорий накоплений.", list.size());
+
+        //Подсчитывает сумму всех накоплений
         double totalSumm = list.stream().mapToDouble(o -> o.getSumm()).sum();
-        //totalSumm = Math.round(totalSumm * 100) / 100.0;
 
         model.addAttribute("savingsList", list);
         model.addAttribute("totalSaving", totalSumm);
