@@ -11,11 +11,19 @@ import ru.chepusov.NauJava.repository.MarketplaceRepository;
 import java.util.List;
 import java.util.stream.StreamSupport;
 
+/**
+ * Подгатавливает набор данных для шаблона.
+ * <p>
+ *     Класс подготавливает для шаблона данные, которые необходимы для отображения
+ *     операций пользователя.
+ * </p>
+ */
 @Service
 public class DataPrepareService {
     private final CategoryRepository catRep;
     private final MarketplaceRepository mpRep;
     private final AccountRepository accRep;
+
 
     public DataPrepareService(CategoryRepository catRep, MarketplaceRepository mpRep, AccountRepository accRep) {
         this.catRep = catRep;
@@ -23,10 +31,13 @@ public class DataPrepareService {
         this.accRep = accRep;
     }
 
+    //Собирает все категории для формирования списка выбора при записи новой операции
     public List<Category> prepareCategories() {
         return StreamSupport.stream(catRep.findAllByOrderByName().spliterator(), false)
                 .toList(); //findAll(Sort.by("name"))
     }
+
+    //Формирует список доступных магазинов для записи новой операции
     public List<Marketplace> prepareMarketplaces() {
         return StreamSupport.stream(mpRep.findAll().spliterator(), false).toList();
     }
@@ -42,6 +53,19 @@ public class DataPrepareService {
         return catRep.findByName(name);
     }
 
+    /**
+     * Создает новую категорию из введенных пользователем данных.
+     * <p>
+     *     Для создания категории обязателен ввод уникального имени категории.
+     *     Иначе программа вернет {@code null}. Если категория с таким именем уже есть,
+     *     то программа ее и вернет.
+     *
+     * </p>
+     * @param name название новой категории (обязательный параметр!)
+     * @param percentage процент кэшбека или ставка вклада при накоплении
+     * @param type тип категории: доходная, расходная или для накопления (несет только справочную информацию)
+     * @return объект {@code Category}, основанный на введенных данных
+     */
     public Category addNewCategory(String name, String percentage, String type) {
         int perc = -1;
         if (name == null || name.isEmpty())

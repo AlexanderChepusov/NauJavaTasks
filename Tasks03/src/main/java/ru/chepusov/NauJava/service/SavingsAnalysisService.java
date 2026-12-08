@@ -13,6 +13,15 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 
+/**
+ * Сервис для анализа наковлений.
+ * <p>
+ *     Инжектирует пул потоков для паралелльной обработки запросов к БД.
+ *     Проводит анализ накоплений текущего пользователя: выводит список
+ *     направлений накопления, накопленную сумму, а тажке сколько и на каких
+ *     счетах накоплено.
+ * </p>
+ */
 @Service
 public class SavingsAnalysisService {
     private final UserRepository userRep;
@@ -35,6 +44,11 @@ public class SavingsAnalysisService {
         return opRep.getUserSavingCategorises(id);
     }
 
+    /**
+     *
+     * @param id
+     * @return
+     */
     public List<SavingDetail> getSavingsData(long id) {
         long start = System.currentTimeMillis();
         List<String> categories = getUserCategories(id);

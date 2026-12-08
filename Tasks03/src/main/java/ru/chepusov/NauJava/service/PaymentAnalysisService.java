@@ -13,6 +13,15 @@ import java.util.Collections;
 import java.util.DoubleSummaryStatistics;
 import java.util.List;
 
+/**
+ * Сервис для анализа расходов.
+ * <p>
+ *     Для текущего авторизованного пользователя проводится анализ расходов:
+ *      - подсчитываются суммарный доход и расход, анализируется их баланс (в шаблоне);
+ *      - для каждой категории вычисляются суммарные траты, средний чек, количество
+ *      операций, а также определяетя доля расходов по категории в общих затратах.
+ * </p>
+ */
 @Service
 public class PaymentAnalysisService {
     private final OperationRepository opRep;
@@ -24,8 +33,19 @@ public class PaymentAnalysisService {
         this.catRep = catRep;
     }
 
+    /**
+     * Обрабатывает операции пользователя.
+     * <p>
+     *     Собирает информацию о категориях расходов пользователя,
+     *     далее для каждой категории рассчитывает сумму расходов,
+     *     средний чек, количество операций и долю трат по категории
+     *     в общих расходах.
+     * </p>
+     * @param id идентификатор текущего пользователя
+     * @return список объектов анализа для каждой категории расходов
+     * или пустой список, если операций не найдено
+     */
     public List<PaymentDetail> getOperationsPerCategory(long id) { //Map<Category, Operation>
-        //List<Category> cats2 = opRep.findCategoryByUserIdOrderByCategory_Name(id);
         List<String> cats = opRep.getUserCategorises(id);
         int n = cats.size();
         log.debug("У пользователя {} найдены расходы в {} категориях.", id, n);
@@ -36,10 +56,6 @@ public class PaymentAnalysisService {
             List<Operation> ops = opRep.findByUser_IdAndCategory_NameIgnoreCaseAndType(
                     id, x, "payment");
             log.debug("Найдено {} операций для категории {}.", ops.size(), x);
-//            DoubleStream ds = (DoubleStream) ops.stream().map(op -> op.getAmount()).toList();
-//            DoubleSummaryStatistics stats = ds.collect(DoubleSummaryStatistics::new,
-//                    DoubleSummaryStatistics::accept,
-//                    DoubleSummaryStatistics::combine);
             if (!ops.isEmpty() && ops != null) {
                 PaymentDetail pd = new PaymentDetail(catRep.findByName(x));
                 log.debug("Создана единица анализа расходов для категории {}.", x);
@@ -48,19 +64,8 @@ public class PaymentAnalysisService {
                         .mapToDouble(op -> op.getAmount()) // используем mapToDouble
                         .summaryStatistics();
 
-                //запись названия категории - уже сделано в конструкторе
-                //data[i][0] = cats.get(i);
-
-                //записываем сумму расходов в категории
-                //data[i][1] = String.valueOf(Math.round(ds.getSum() * 100) / 100.0);
                 pd.setSumm(ds.getSum());
-
-                //записываем средний чек
-                //data[i][2] = String.valueOf(Math.round(ds.getAverage() * 100) / 100.0);
                 pd.setAverage(ds.getAverage());
-
-                //записываем количество операций
-                //data[i][3] = String.valueOf(ds.getCount());
                 pd.setCount(ds.getCount());
 
                 PaymentDetail.setTotalPayment(PaymentDetail.getTotalPayment() + ds.getSum());
@@ -89,6 +94,7 @@ public class PaymentAnalysisService {
         return result;
     }
 
+    //Возвращает сумму доходов пользователя
     public double getIncome(long id) {
         Double income = opRep.getOperationsSumm(id, "income");
         if (income == null) {
@@ -99,6 +105,7 @@ public class PaymentAnalysisService {
         return income;
     }
 
+    //Возвращает сумму расходов пользователя
     public double getPayment(long id) {
         Double payment = opRep.getOperationsSumm(id, "payment");
         if (payment == null) {
