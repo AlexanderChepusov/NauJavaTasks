@@ -62,7 +62,7 @@ public class DataPrepareService {
      * <p>
      *     Для создания категории обязателен ввод уникального имени категории.
      *     Иначе программа вернет {@code null}. Если категория с таким именем уже есть,
-     *     то программа ее и вернет.
+     *     то программа изменит ее (например, установит новый % кэшбека).
      *
      * </p>
      * @param name название новой категории (обязательный параметр!)
@@ -76,16 +76,18 @@ public class DataPrepareService {
             log.error("Не введено имя новой категории!");
             return null;
         }
+        Category category  = new Category();
         if (catRep.findByName(name) != null) {
-            log.error("Введено имя существующей категории: {}", name);
-            return catRep.findByName(name);
+            log.warn("Введено имя существующей категории: {}", name);
+            //return catRep.findByName(name);   //если не удавается модифицировать существующую категорию
+             category  = catRep.findByName(name);
         }
         try {
             perc = Integer.parseInt(percentage);
         } catch (Exception e) {
             perc = 0;
         } finally {
-            Category category  = new Category();
+
             category.setType(type);
             category.setPercentage(perc);
             category.setName(name.toLowerCase());
