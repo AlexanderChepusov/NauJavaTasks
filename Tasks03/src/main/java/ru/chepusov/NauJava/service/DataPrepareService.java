@@ -1,5 +1,7 @@
 package ru.chepusov.NauJava.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import ru.chepusov.NauJava.entities.Account;
 import ru.chepusov.NauJava.entities.Category;
@@ -23,6 +25,8 @@ public class DataPrepareService {
     private final CategoryRepository catRep;
     private final MarketplaceRepository mpRep;
     private final AccountRepository accRep;
+
+    private static final Logger log = LoggerFactory.getLogger(PaymentAnalysisService.class);
 
 
     public DataPrepareService(CategoryRepository catRep, MarketplaceRepository mpRep, AccountRepository accRep) {
@@ -68,10 +72,14 @@ public class DataPrepareService {
      */
     public Category addNewCategory(String name, String percentage, String type) {
         int perc = -1;
-        if (name == null || name.isEmpty())
+        if (name == null || name.isEmpty()) {
+            log.error("Не введено имя новой категории!");
             return null;
-        if (catRep.findByName(name) != null)
+        }
+        if (catRep.findByName(name) != null) {
+            log.error("Введено имя существующей категории: {}", name);
             return catRep.findByName(name);
+        }
         try {
             perc = Integer.parseInt(percentage);
         } catch (Exception e) {
@@ -81,6 +89,7 @@ public class DataPrepareService {
             category.setType(type);
             category.setPercentage(perc);
             category.setName(name.toLowerCase());
+            log.info("Cоздается категория {}", category);
             return catRep.save(category);
         }
 

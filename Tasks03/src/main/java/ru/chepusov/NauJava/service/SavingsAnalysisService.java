@@ -28,16 +28,13 @@ public class SavingsAnalysisService {
     private final OperationRepository opRep;
     private final AccountRepository accRep;
     private final DataPrepareService dps;
-    private final ExecutorService threadPool;
     private static final Logger log = LoggerFactory.getLogger(SavingsAnalysisService.class);
 
-    public SavingsAnalysisService(UserRepository userRep, OperationRepository opRep, AccountRepository accRep, DataPrepareService dps,
-                                  ExecutorService threadPool) {
+    public SavingsAnalysisService(UserRepository userRep, OperationRepository opRep, AccountRepository accRep, DataPrepareService dps) {
         this.userRep = userRep;
         this.opRep = opRep;
         this.accRep = accRep;
         this.dps = dps;
-        this.threadPool = threadPool;
     }
     public List<String> getUserCategories(long id) {
         log.info("Запустился сбор категорий накоплений для User#{}", id);

@@ -177,8 +177,11 @@ public class OperationWebController {
     @PostMapping("/newCat")
     public String addNewCategory(@AuthenticationPrincipal User user, @RequestParam String catName, @RequestParam String percentage, @RequestParam String type) {
         Category category = dps.addNewCategory(catName, percentage, type); //new Category();
-        log.info("Пользователем #{} добавлена категория {}", user.getId(), category);
-        //System.out.println(category + ", " + category.getPercentage() + "%, type - " + category.getType());
+        if (category == null) {
+            log.error("Пользователю #{} не удалось добавить категорию {}", user.getId(), catName);
+        } else {
+            log.info("Пользователем #{} добавлена категория {}", user.getId(), category);
+        }
         return "redirect:/operations/" + user.getId();
     }
 
