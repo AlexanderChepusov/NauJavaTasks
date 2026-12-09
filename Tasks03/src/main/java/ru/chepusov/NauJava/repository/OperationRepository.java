@@ -62,6 +62,9 @@ public interface OperationRepository extends CrudRepository<Operation, Long> {
     @Query("SELECT o FROM Operation o join o.category c where c.name = :cat ")
     List<Operation> findByCat(@Param("cat") String cat);
 
+    //подсчитывает количество операций у пользователя #id
+    long countByUser_Id(long id);
+
     /* Пробные методы для задания к лекции 4 по ДБ
     List<Operation> findByAmountGreaterThan(double price);
     List<Operation> findByAmountLessThan(double price);

@@ -47,6 +47,8 @@ public class PaymentAnalysisService {
      * или пустой список, если операций не найдено
      */
     public List<PaymentDetail> getOperationsPerCategory(long id) { //Map<Category, Operation>
+        //обнуляем суммарный расход, чтобы он не накапливался при обновлении странички
+        PaymentDetail.setTotalPayment(0.0);
         List<String> cats = opRep.getUserCategorises(id);
         int n = cats.size();
         log.debug("У пользователя {} найдены расходы в {} категориях.", id, n);

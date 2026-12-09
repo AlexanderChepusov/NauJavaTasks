@@ -72,6 +72,6 @@ class UserRegistrationController {
         long id = userRep.save(user).getId();
         log.info("Создан пользователь {} #{}", login,id);
         model.addAttribute("user", user);
-        return "redirect:users/profile/"; //operations/" + id;
+        return "redirect:/users/profile"; //operations/" + id;
     }
 }

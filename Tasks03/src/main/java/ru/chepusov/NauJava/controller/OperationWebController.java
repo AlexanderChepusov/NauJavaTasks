@@ -65,6 +65,10 @@ public class OperationWebController {
      */
     @GetMapping
     public String showCurrentUserOperations(@AuthenticationPrincipal User user) {
+        if (opRep.countByUser_Id(user.getId()) == 0) {
+            log.info("У пользователя пока нет операций, поэтому перейдите в профиль и добавьте счет, если нужно.");
+            //return "redirect:/users/profile";
+        }
         long id = user.getId();
         return "redirect:/operations/" + id;
     }
@@ -99,7 +103,8 @@ public class OperationWebController {
     public String showUserOperations(@PathVariable long id, Model model, @AuthenticationPrincipal User user) {
         if (id != user.getId()) {
             log.error("{} #{} пытается посмотреть операции пользователя #{}", user.getLogin(), user.getId(),id);
-            throw new AccessDeniedException("Вам недуступна данная операция");
+            return "redirect:/operations";
+            //throw new AccessDeniedException("Вам недуступна данная операция");
         }
         user = userRep.findById(id);
 
