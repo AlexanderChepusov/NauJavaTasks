@@ -26,6 +26,17 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * Контроллер для работы с финансовыми операциями.
+ * <P>
+ *      Контроллер передает в модель и отображает в шаблоне
+ *      только операции авторизованного пользователя. Доступ
+ *      к чужим операциям блокируется.
+ *      Пользователь с правами администратора может получить
+ *      список операций всех пользователей, а также осуществлять
+ *      удалене операций и пользователей.
+ * </P>
+ */
 @Controller
 @RequestMapping("/operations")
 @Tag(name = "Операции")
@@ -46,12 +57,24 @@ public class OperationWebController {
         this.config = config;
     }
 
+    /**
+     * Перенаправляет на страницу со списком финансовых
+     * операций пользователя
+     * @param user авторизованный пользователь
+     * @return эндпоинт с операциями по id пользователя
+     */
     @GetMapping
     public String showCurrentUserOperations(@AuthenticationPrincipal User user) {
         long id = user.getId();
         return "redirect:/operations/" + id;
     }
 
+    /**
+     * Формирует данные для вывода всех операций из БД
+     * только для администратора
+     * @param model модель в Spring MVC
+     * @return имя шаблона для отображения ВСЕХ операций
+     */
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/all")
     public String showAllOperations(Model model){
@@ -62,6 +85,16 @@ public class OperationWebController {
         return "operations";
     }
 
+    /**
+     * Формирует для модели список операций для авторизованного
+     * пользователя с #{@code id}, сортирует их по новизне,
+     * также отслеживает не производится ли редактирование имеющейся операции.
+     *
+     * @param id идентификатор пользователя
+     * @param model модель Spring MVC
+     * @param user  авторизованный пользователь ({@code User})
+     * @return
+     */
     @GetMapping("/{id}")
     public String showUserOperations(@PathVariable long id, Model model, @AuthenticationPrincipal User user) {
         if (id != user.getId()) {
@@ -91,6 +124,14 @@ public class OperationWebController {
         return "operationsList";
     }
 
+    /**
+     * Формирует список операций в одной категории.
+     *
+     * @param user авторизованный пользователь({@code User})
+     * @param category название категории ({@code String})
+     * @param model
+     * @return
+     */
     @GetMapping("/cat/{category}")
     public String showOneCateory(@AuthenticationPrincipal User user,@PathVariable String category, Model model) {
         user = userRep.findById(user.getId());
@@ -108,6 +149,18 @@ public class OperationWebController {
         return "operationsList";
     }
 
+    /**
+     * Формирует данные для вставки в поле редактирования операции.
+     * Если введен корректный {@code id} операции, то из БД будут
+     * вставлены данные для соответствующей записи. Если операция
+     * не принадлежит текущему пользователю, то будут вставлены
+     * значения по умолчанию и текущие дата-время.
+     *
+     * @param user авторизованный пользователь({@code User})
+     * @param id идентификатор редактируемой операции
+     * @param redirectAttributes объект из Spring MVC для передачи данных посредством redirect'а
+     * @return
+     */
     @PostMapping("/fillOperation")
     public  String fillOperationData(@AuthenticationPrincipal User user , @RequestParam("opID") long id, RedirectAttributes redirectAttributes) {
         log.warn("FIL_OPERATION:: User#{} редактерует операцию №{}", user.getId(), id);
@@ -127,15 +180,32 @@ public class OperationWebController {
             operation.setDateTime(OffsetDateTime.now());
         }
         LocalDateTime ldt = operation.getDateTime().toLocalDateTime();
-        //DEBUG System.out.println("Local DT:" + ldt);
         log.debug("Operation: {}", operation);
         redirectAttributes.addFlashAttribute("operation", operation);
 
         return "redirect:/operations/" + user.getId();
     }
 
+    /**
+     * Осуществляет созание новой операции и ее вставку в БД.
+     * Т.к. HTML-форма не передает адексатно OffsetDateTime,
+     * то принимаем дату-время в виде текста и обрабатываем
+     * в контроллере. Т.к. для создания объекта операции
+     * требуется категория-объект, то получая название категории
+     * {@code caty}, извлекаем по нему объект из БД - и уже
+     * после этого получаем полностью собранный объект-операцию
+     * и помещаем ее в БД.
+     * С учетом созданной операции для модели формируется
+     * новый их список, отсортированный по новизне.
+     *
+     * @param user авторизованный пользователь({@code User})
+     * @param model модель в Spring MVC
+     * @param operation операция, сформированная на базе HTML-формы
+     * @param caty название категории ({@code String})
+     * @param dt дата-время из формы
+     * @return
+     */
     @PostMapping("/new")
-    //for REST!!! @ResponseStatus(HttpStatus.CREATED)
     public String addNewOperation(@AuthenticationPrincipal User user, Model model
             , @ModelAttribute Operation operation, @RequestParam String caty,
                                   @RequestParam String dt) {
@@ -174,6 +244,16 @@ public class OperationWebController {
         return odt;
     }
 
+    /**
+     * Создает новую категорию или редактирует имеющуюся, если
+     * совпадает введенное имя-идентификатор.
+     *
+     * @param user  авторизованный пользователь({@code User})
+     * @param catName название категории ({@code String})
+     * @param percentage процент кэшбека или ставка вклада
+     * @param type тип категории
+     * @return строка-редирект на страницу операций данного пользователя
+     */
     @PostMapping("/newCat")
     public String addNewCategory(@AuthenticationPrincipal User user, @RequestParam String catName, @RequestParam String percentage, @RequestParam String type) {
         Category category = dps.addNewCategory(catName, percentage, type); //new Category();
@@ -185,6 +265,14 @@ public class OperationWebController {
         return "redirect:/operations/" + user.getId();
     }
 
+    /**
+     * Осуществляет удаление операции по {@code id}.
+     * Доступно только для администратора.
+     *
+     * @param id идентификатор операции
+     * @param user авторизованный пользователь
+     * @return строка-редирект на список всех операций
+     */
     @DeleteMapping("/delete/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public String deleteOperation(@PathVariable("id") long id, @AuthenticationPrincipal User user) {

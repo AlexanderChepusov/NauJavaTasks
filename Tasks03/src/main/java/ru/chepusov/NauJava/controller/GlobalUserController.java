@@ -6,6 +6,15 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import ru.chepusov.NauJava.entities.User;
 
+/**
+ * Контроллер текущего пользователя.
+ * <p>
+ *     Предназначен для автоматического помещения в модель
+ *     текущего авторизованного пользователя. Тогда в
+ *     шаблонах всегда доступен объект cuurentUser.
+ *     Если пользователь не авторизован, то возвращается {@code null}.
+ * </p>
+ */
 @ControllerAdvice
 public class GlobalUserController {
 
