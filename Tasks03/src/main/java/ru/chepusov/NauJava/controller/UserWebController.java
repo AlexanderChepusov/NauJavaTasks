@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,6 +17,16 @@ import ru.chepusov.NauJava.service.SavingsAnalysisService;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Контроллер для работы с пользователями.
+ * <p>
+ *     Обеспечивает порядок создания нового пользователя,
+ *     удаления существующей учетной записи, отображения
+ *     списка всех зарегистрированных пользователей, а
+ *     также подробной информации о текущем авторизованном
+ *     пользователе.
+ * </p>
+ */
 @Controller
 @RequestMapping("/users")
 public class UserWebController {
@@ -41,8 +52,15 @@ public class UserWebController {
         return "userCreation";
     }
 
+    //В любом случае будет показывать профиль текущего пользователя
     @GetMapping("/profile/{id}")
-    public String showProfile(@PathVariable long id, Model model) {
+    public String showProfile(@PathVariable long id, Model model, @AuthenticationPrincipal User curUser) {
+        //пользователь хочет просмотреть свой профиль или чужой?
+        if (curUser.getId() != id) {
+            log.warn("Пользователь {} пытается просмортеть профиль #{}!", curUser.getLogin(), id);
+            return "redirect:/users/profile/" + curUser.getId();
+        }
+
         User user = userRep.findById(id);
         model.addAttribute("user", user);
         return "profile";
@@ -53,6 +71,9 @@ public class UserWebController {
         // Получаем логин текущего авторизованного пользователя
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String login = auth.getName();
+        if (login == null || login.isEmpty()) {
+            log.error("Для отображения профиля не пройдена авторизация! login = {}", login);
+        }
 
         // Ищем пользователя в базе по логину
         User user = userRep.findByLogin(login);
@@ -64,14 +85,6 @@ public class UserWebController {
         return "profile";
     }
 
-    @PostMapping ("users/new")
-    public String createNewUser(@ModelAttribute User user) { //@ModelAttribute User user) {
-        //User user = new User();
-        System.out.println("DANGEROUS method is invoked!!!!");
-        userRep.save(user);
-        //model.addAttribute(user);
-        return "redirect:/users/view";
-    }
 
     @DeleteMapping("/delete/{id}")
     @PreAuthorize("hasRole('ADMIN')")

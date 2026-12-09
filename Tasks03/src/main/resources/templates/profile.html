@@ -6,6 +6,8 @@
     <title>User profile</title>
 </head>
 
+<!-- Заполняет данными только для текущего пользователя: глобального cuurentUser'а из модели -->
+
 <body>
 <p th:object="${currentUser}">
     <h2  th:text="|Добро пожаловать, ${currentUser?.login}!|">Вы авторизованы как пользователь</h2>

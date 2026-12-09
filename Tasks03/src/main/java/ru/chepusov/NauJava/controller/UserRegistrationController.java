@@ -16,6 +16,14 @@ import java.lang.Exception;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Контроллер создания нового пользователя.
+ * <p>
+ *     Подготавливает данные для регистрации нового
+ *     пользователя и создания новой записи в БД.
+ * </p>
+ *
+ */
 @Controller
 @RequestMapping("/register")
 class UserRegistrationController {
@@ -29,6 +37,7 @@ class UserRegistrationController {
         this.passwordEncoder = passwordEncoder;
     }
 
+    //переход по "./register"
     @GetMapping
     public String registerNewUser(Model model) {
         User user = new User();
@@ -36,12 +45,24 @@ class UserRegistrationController {
         return "registration";
     }
 
+    /**
+     * Создает нового пользователя на базе данных из HTML-формы.
+     * Логин переводится в нижний регистр, проверяется совпадение
+     * 2 полей паролей во избежание опечаток. После создания
+     * учетной записи пользователь направляется на страничку
+     * своего профиля, где может добавить банковские счета и
+     * после этого вносить свои финансовые операции.
+     *
+     * @param user пользователь, формируемый моделью MVC
+     * @param confirm подтверждение пароля
+     * @param model модель в SpringMVC
+     * @return строка-редирект на страничку профиля пользователя
+     */
     @PostMapping
     public String registerUser(@ModelAttribute User user, @RequestParam("confirm") String confirm, Model model) {
         String login = user.getLogin().toLowerCase(Locale.ROOT);
         user.setLogin(login);
         if (userRep.existsByLogin(user.getLogin())) {
-            //throw new AppException.create(new RuntimeException("User is allready created."));
             log.error("Попытка дублирования пользователя {}!", login);
             throw new IllegalArgumentException("User is allready exists!");
         }
