@@ -12,4 +12,15 @@ public enum Role {
     USER,
     ADMIN,
     CREATOR;
+
+    public static Role getRole(String str) {
+        if (str == null || str.isBlank()) {
+            return USER;
+        }
+        try {
+            return Role.valueOf(str.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return USER;
+        }
+    }
 }

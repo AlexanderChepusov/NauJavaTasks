@@ -1,5 +1,6 @@
 package ru.chepusov.NauJava.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import jakarta.persistence.Entity;
@@ -34,6 +35,7 @@ public class Account {
 
     @ManyToOne
     @JoinColumn(name = "user_id")
+    @JsonIgnore //не сериализует родителя (т.е. пользователя)
     private User user;
 
     public User getUser() {

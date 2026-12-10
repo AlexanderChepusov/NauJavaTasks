@@ -1,5 +1,7 @@
 package ru.chepusov.NauJava.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import org.hibernate.annotations.ColumnTransformer;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -26,6 +28,7 @@ import java.util.stream.Collectors;
  * </p>
  */
 @Entity
+//@JsonIgnoreProperties("user") // Если сериализуем User, то внутри его accounts игнорируем поле user
 @Table(name = "users")
 public class User implements UserDetails {
 
@@ -46,6 +49,7 @@ public class User implements UserDetails {
     private String login;
 
     @Column
+    //@JsonIgnore
     private String password;
 
     @Enumerated(EnumType.STRING)
