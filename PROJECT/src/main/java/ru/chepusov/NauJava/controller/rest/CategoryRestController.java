@@ -43,6 +43,12 @@ public class CategoryRestController {
         return catRep.save(category);
     }
 
+    /**
+     * Удалят категоирю по ее названию.
+     *
+     * @param cat название категории
+     * @return объект удаленной категории
+     */
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{cat}")
     public Category deleteCategory(@PathVariable String cat) {
