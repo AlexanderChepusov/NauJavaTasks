@@ -26,7 +26,7 @@ import java.util.Locale;
  */
 @Controller
 @RequestMapping("/register")
-class UserRegistrationController {
+public class UserRegistrationController {
     private final UserRepository userRep;
     private PasswordEncoder passwordEncoder;
     private static final Logger log = LoggerFactory.getLogger(UserRegistrationController.class);

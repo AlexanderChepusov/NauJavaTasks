@@ -2,6 +2,8 @@ package ru.chepusov.NauJava.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -53,6 +55,8 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests((reqests) -> reqests
                     .requestMatchers("/swagger-ui/index.html", "/delete").hasRole("ADMIN")
+                    .requestMatchers(HttpMethod.DELETE, "/**").hasRole("ADMIN")
+                    .requestMatchers(HttpMethod.PATCH, "/users/edit/**", "/accounts/edit/**").hasRole("ADMIN")
                     //функция создания отчетов будет добавлена во второй версии
                     //.requestMatchers("/create", "/reports/create").hasRole("CREATOR")
                     .requestMatchers("/register", "/","/login", "/home", "/index", "/users/view", "/users/list").permitAll()
@@ -68,8 +72,13 @@ public class SecurityConfig {
                                 .invalidateHttpSession(true)           // Удалить сессию (true по умолчанию)
                                 .deleteCookies("JSESSIONID")
                                 .permitAll()
-                )
+                ).httpBasic(Customizer.withDefaults()) //для доступа по REST API
         ;
+        //Для изменения данных через REST-API
+        http.csrf(csrf -> csrf.ignoringRequestMatchers("/rest/**"
+                , "/users/edit/**"
+                , "/accounts/edit/**"
+                , "/categories/edit/**"));
         return http.build();
     }
 }

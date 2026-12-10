@@ -45,11 +45,9 @@ public class UserWebController {
         return "users";
     }
 
-    @GetMapping("users/add")
-    public String addNewUser(Model model) { //@ModelAttribute User user) {
-        User user = new User();
-        model.addAttribute("user", user);
-        return "userCreation";
+    @GetMapping("/edit")
+    public String goToSwagger() {
+        return "redirect:/swagger-ui/index.html";
     }
 
     //В любом случае будет показывать профиль текущего пользователя

@@ -36,6 +36,12 @@
 <br>
 <form th:if="${currentUser?.isAdmin}" th:action="@{/operations/all}" method="get">
     <button type="submit">Просмотреть ВСЕ операции</button>
+    <p></p>
+</form>
+
+<form th:if="${currentUser?.isAdmin}" th:action="@{/users/edit}" method="get">
+    <button type="submit">Swagger-API</button>
+    <p></p>
 </form>
 
 </body>
