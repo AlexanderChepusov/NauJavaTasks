@@ -14,6 +14,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ru.chepusov.NauJava.config.Config;
 import ru.chepusov.NauJava.entities.Category;
 import ru.chepusov.NauJava.entities.Operation;
+import ru.chepusov.NauJava.entities.Role;
 import ru.chepusov.NauJava.entities.User;
 import ru.chepusov.NauJava.repository.OperationRepository;
 import ru.chepusov.NauJava.repository.UserRepository;
@@ -278,9 +279,15 @@ public class OperationWebController {
      * @param user авторизованный пользователь
      * @return строка-редирект на список всех операций
      */
-    @DeleteMapping("/delete/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public String deleteOperation(@PathVariable("id") long id, @AuthenticationPrincipal User user) {
+    @DeleteMapping("/delete/{id}")
+    public String deleteOperation(@PathVariable("id") long id, @AuthenticationPrincipal User user) throws Exception {
+        //FRESH user!
+        user = userRep.findById(user.getId());
+        if (!user.isAdmin()) {
+            log.error("{} НеАдмин пытается удалить операцию #{}", user.getLogin(), id);
+            throw new Exception("Попытка удаления операции не админитсратором!!!");
+        }
         log.warn("Пользователем #{} удалена операция №{}", user.getId(), id);
         opRep.deleteById(id);
         return "redirect:/operations/all";

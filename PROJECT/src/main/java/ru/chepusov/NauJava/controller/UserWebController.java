@@ -86,7 +86,14 @@ public class UserWebController {
 
     @DeleteMapping("/delete/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public String deleteUser(@PathVariable("id") long id) {
+    public String deleteUser(@PathVariable("id") long id, @AuthenticationPrincipal User user) throws Exception {
+        //FRESH user!
+        user = userRep.findById(user.getId());
+        if (!user.isAdmin()) {
+            log.error("{} НеАдмин пытается удалить операцию #{}", user.getLogin(), id);
+            throw new Exception("Попытка удаления операции не админитсратором!!!");
+        }
+
         log.warn("Удаляется пользователь {}# {}", id, userRep.findById(id).getLogin());
         userRep.deleteById((int)id);
         return "redirect:/users/view";
