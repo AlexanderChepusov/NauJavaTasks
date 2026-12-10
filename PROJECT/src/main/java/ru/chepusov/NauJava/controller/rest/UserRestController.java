@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import ru.chepusov.NauJava.entities.Role;
@@ -44,6 +45,7 @@ public class UserRestController {
      * @return отредактированного (и сохранненого в базе) пользователя
      * @throws Exception если такого пользователя нет в БД
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}")
     public User editUser(@PathVariable long id, @RequestBody Map<String, Object> updates) throws Exception {
         User user = userRep.findById(id);
@@ -91,6 +93,7 @@ public class UserRestController {
      * @return пользователь с новым набором ролей
      * @throws Exception
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/role/{id}")
     public User changeRole(@PathVariable long id, @RequestBody String role) throws Exception {
         User user = userRep.findById(id);
@@ -114,6 +117,7 @@ public class UserRestController {
      * @return пользователь с новым набором ролей
      * @throws Exception если пользователя с таким {@code id} не существует
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/role/{id}")
     public User deleteRole(@PathVariable long id, @RequestBody String role) throws Exception {
         User user = userRep.findById(id);
