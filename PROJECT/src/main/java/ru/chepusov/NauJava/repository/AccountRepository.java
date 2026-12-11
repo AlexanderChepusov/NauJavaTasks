@@ -24,5 +24,4 @@ public interface AccountRepository extends CrudRepository<Account, Long> {
 
     List<Account> findByUser_IdOrderByIdDesc(Long id);
 
-    //List<Account> findAll();
 }

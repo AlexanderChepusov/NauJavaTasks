@@ -50,7 +50,6 @@ public class DataPrepareService {
     public List<Account> getUserAccounts(Long id) {
         List<Account> list = accRep.findByUser_IdOrderByIdDesc(id); //.orElse(Collections.emptyList());
         log.debug("У пользователя #{} найдено {} счетов.", id, list.size());
-        System.out.println("---------" + list + "-----------");
         return list;
     }
 

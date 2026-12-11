@@ -57,7 +57,7 @@ public class MarkeplaceRestController {
     /**
      * Редактирует существующий магазин.
      *
-     * @param id        редактируемого магазина
+     * @param id        идентификатор редактируемого магазина
      * @param updates   набор изменяемых значений из тела запроса
      * @param user      авторизованный пользователь (для логирования)
      * @return          отредактированный магазин
@@ -66,7 +66,7 @@ public class MarkeplaceRestController {
     @PreAuthorize("hasAnyRole('CREATOR', 'ADMIN')")
     @PatchMapping("/{id}")
     public Marketplace editMarketplace(@PathVariable("id") long id
-            , @RequestBody Map<String, String> updates
+            , @RequestBody Map<String, Object> updates
             , @AuthenticationPrincipal User user) throws Exception {
         Marketplace mp = mpRep.findById(id);
         if (mp == null ) {
@@ -83,7 +83,7 @@ public class MarkeplaceRestController {
                     , mp.getName(), mp.getAddress());
         }
         if (updates.containsKey("workingTime")) {
-            mp.setWorkingTime((Integer.parseInt(updates.get("workingTime")))); // .get("workingTime"));
+            mp.setWorkingTime((Integer) updates.get("workingTime")); // .get("workingTime"));
             log.info("У магазина {} было изменено время работы - до {}."
                     , mp.getName(), mp.getWorkingTime());
         }
@@ -94,10 +94,12 @@ public class MarkeplaceRestController {
 
     /**
      * Удаляет магазин по id.
+     * Если такового нету, то выбрасывает исключение
      *
      * @param id    идентификатор удаляемого магазина
      * @param user  авторизованный пользователь
      * @return      удаленный магазин
+     * @throws Exception если магазина с таким {@code id} нет
      */
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/delete/{id}")
