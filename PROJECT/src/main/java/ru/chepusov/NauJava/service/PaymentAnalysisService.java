@@ -8,10 +8,7 @@ import ru.chepusov.NauJava.entities.Operation;
 import ru.chepusov.NauJava.repository.CategoryRepository;
 import ru.chepusov.NauJava.repository.OperationRepository;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.DoubleSummaryStatistics;
-import java.util.List;
+import java.util.*;
 
 /**
  * Сервис для анализа расходов.
@@ -80,6 +77,7 @@ public class PaymentAnalysisService {
         log.debug("Обработаны {} категорий, итоговый расход - {}"
                 , paymentsList.size(), PaymentDetail.getTotalPayment());
         if (paymentsList.size() != 0) {
+            Collections.sort(paymentsList, Comparator.comparing(PaymentDetail::getPart).reversed());
             return paymentsList;
         } else {
             return Collections.emptyList();
