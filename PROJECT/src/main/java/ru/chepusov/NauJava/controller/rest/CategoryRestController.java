@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import ru.chepusov.NauJava.entities.Category;
@@ -15,8 +16,12 @@ import java.util.Map;
 /**
  * REST-контроллер категорий.
  * <p>
- *     Предназначен для редактирования категорий операции,
- *     реализованы функции, которых нет в веб-интерфейсе.
+ *     Предназначен для удаления выбранной категорий.
+ *     Эта функция не реализована в веб-интерфейсе.
+ *     Переименование категории осуществляется за счет
+ *     создания нового и удаления старого объекта, т.к.
+ *     имя используется в качестве первичного ключа, и
+ *     Hibernate не дает его переименовывать.
  * </p>
  */
 @RestController
@@ -31,30 +36,18 @@ public class CategoryRestController {
         this.catRep = catRep;
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
-    @Transactional
-    @PatchMapping("/{cat}")
-    public Category changeName(@PathVariable String cat, @RequestBody String update) throws Exception {
-        Category category = catRep.findByName(cat);
-        category.setName(update);
-        System.out.println("smth");
-        deleteCategory(cat);
-        log.warn("Меняем категорию {} на {}", cat, category);
-        return catRep.save(category);
-    }
-
     /**
-     * Удалят категоирю по ее названию.
+     * Удаляет категоирю по ее названию.
      *
      * @param cat название категории
      * @return объект удаленной категории
      */
     @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/{cat}")
-    public Category deleteCategory(@PathVariable String cat) {
+    @DeleteMapping("/delete/{cat}")
+    public Category deleteCategory(@PathVariable String cat, @AuthenticationPrincipal User user) {
         Category category = catRep.findByName(cat);
         catRep.deleteByNameIgnoreCase(cat);
-        log.warn("Удалили категорию {}", category);
+        log.warn("{} удалил категорию {}", user.getLogin(), category);
         return category;
     }
 
