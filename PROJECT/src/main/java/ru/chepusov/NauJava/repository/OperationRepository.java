@@ -70,7 +70,6 @@ public interface OperationRepository extends CrudRepository<Operation, Long> {
     //
     @Query("select o.marketplace, count(o) as num from Operation o where o.user.id = :id and o.type='payment' group by o.marketplace order by num desc")
     List<Object[]> findSortedMarketplaceForUser(@Param("id") long id);
-    //Map<Marketplace, Long>
 
     //Подсчитывает количество покупок пользователя в данном магазине
     long countOperationByUser_IdAndMarketplace_IdAndType(long uid, long mid, String type);

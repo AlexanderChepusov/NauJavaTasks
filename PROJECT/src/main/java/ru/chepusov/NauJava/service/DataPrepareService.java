@@ -48,7 +48,7 @@ public class DataPrepareService {
 
     //Формирует список счетов пользователя
     public List<Account> getUserAccounts(Long id) {
-        List<Account> list = accRep.findByUser_IdOrderByIdDesc(id); //.orElse(Collections.emptyList());
+        List<Account> list = accRep.findByUser_IdOrderByIdAsc(id); //.orElse(Collections.emptyList());
         log.debug("У пользователя #{} найдено {} счетов.", id, list.size());
         return list;
     }
