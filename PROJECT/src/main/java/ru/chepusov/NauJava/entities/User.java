@@ -10,10 +10,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Locale;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -73,6 +70,7 @@ public class User implements UserDetails {
     private List<Account> accounts = new ArrayList<>();
 
     public List<Account> getAccounts() {
+        Collections.sort(accounts, Comparator.comparing(Account::getId));
         return accounts;
     }
 

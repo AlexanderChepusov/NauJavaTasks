@@ -38,8 +38,11 @@ public class OpRepTest {
             Long count = (Long) row[1];
             System.out.println(marketplace + " - туда ходили " + count + " раз.");
         }
-        System.out.println(pas.getFavoriteMarketplace(id));
-
+        List<Marketplace> l2 = pas.getFavoriteMarketplace(id);
+        System.out.println(l2);
+        long num = opRep.countOperationByUser_IdAndMarketplace_IdAndType(id,
+                l2.get(0).getId(), "payment");
+        System.out.println("NUM = " + num);
         System.out.println("!!!!!!!!!!-------------MP----------------!!!!!!!!!!");
     }
 

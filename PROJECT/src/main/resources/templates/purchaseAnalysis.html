@@ -42,6 +42,14 @@
 
 </table>
 <br>
+<div th:if="${not #lists.isEmpty(favoriteMP)}">
+  Список любимых магазинов: <br>
+  <div th:each="mp : ${favoriteMP}">
+
+    <span th:text="| - ${mp.name} #${mp.id}|"></span><br>
+  </div>
+  <span th:text= "|Количество покупок в них:${purchases} |">Не смог посчитать покупки(</span>
+</div>
 <footer>
   <p>
   <table>

@@ -86,20 +86,22 @@ public class PaymentAnalysisService {
     }
 
     /**
-     * Определяет любимый магазин пользователя.
+     * Определяет любимые магазины пользователя.
      * Подсчитывает, в каких супермаркетах было совершено
      * больше всего покупок. Магазинов может быть
-     * больше 1, поэтому возвращается список.
+     * больше 1, поэтому возвращается список. Если
+     * покупок не было, то возвращается пустой список.
      *
      * @param id    идентификатор пользователя
      * @return      список любимых магазинов
      */
     public List<Marketplace> getFavoriteMarketplace(long id) {
-        List<Marketplace> result = new ArrayList<>();
         List<Object[]> mps = opRep.findSortedMarketplaceForUser(id);
-        System.out.println(mps.size());
+        if (mps.size() == 0) {
+            return Collections.emptyList();
+        }
+        List<Marketplace> result = new ArrayList<>();
         long n = countMostPopularMarketPlace(mps);
-        System.out.println(n);
         for (int i = 0; i < n; i++) {
             result.add((Marketplace)mps.get(i)[0]);
         }
@@ -108,9 +110,14 @@ public class PaymentAnalysisService {
         return result;
     }
 
+    /**
+     * Опредлеяет количество самых популярных магазинов.
+     *
+     * @param list  набор массивов, где [0] - магазин {@code MarketPlace}, а [1] - количество покупок в нем
+     * @return      количество самых популярных магазинов
+     */
     private long countMostPopularMarketPlace(List<Object[]> list) {
         long result = 0;
-        System.out.println(list.size());
         if (list == null || list.isEmpty()) {
             log.error("Пользователь не ходил в магазины.");
             return 0l;
@@ -125,6 +132,17 @@ public class PaymentAnalysisService {
             }
         }
         return result;
+    }
+
+    /**
+     * Подсчитывает количество покупок в любимом магазине.
+     *
+     * @param id    идентификатор пользователя
+     * @param mp    любимый магазин
+     * @return      количество покупок в любимом магазине
+     */
+    public long countPurchasesInFavoriteMarketplace(long id, Marketplace mp) {
+        return opRep.countOperationByUser_IdAndMarketplace_IdAndType(id, mp.getId(), "payment");
     }
 
     //Возвращает разницу доходов и расходов

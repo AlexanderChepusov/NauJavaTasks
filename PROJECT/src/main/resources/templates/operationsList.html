@@ -77,7 +77,7 @@
                     <select id="marketplace" th:field="*{marketplace}">
                         <option th:each="mp : ${mpList}"
                                 th:value="${mp?.id}"
-                                th:text="|${mp?.name}, ${mp?.address}|"></option>
+                                th:text="|${mp?.name} #${mp?.id}, ${mp?.address}|"></option>
                     </select>
                 </td>
                 <td>

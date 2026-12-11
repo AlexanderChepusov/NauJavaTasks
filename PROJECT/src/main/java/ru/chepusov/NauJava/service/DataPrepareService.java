@@ -43,13 +43,14 @@ public class DataPrepareService {
 
     //Формирует список доступных магазинов для записи новой операции
     public List<Marketplace> prepareMarketplaces() {
-        return StreamSupport.stream(mpRep.findAll().spliterator(), false).toList();
+        return StreamSupport.stream(mpRep.findAllByOrderById().spliterator(), false).toList();
     }
 
     //Формирует список счетов пользователя
     public List<Account> getUserAccounts(Long id) {
-        List<Account> list = accRep.findByUserId(id); //.orElse(Collections.emptyList());
+        List<Account> list = accRep.findByUser_IdOrderByIdDesc(id); //.orElse(Collections.emptyList());
         log.debug("У пользователя #{} найдено {} счетов.", id, list.size());
+        System.out.println("---------" + list + "-----------");
         return list;
     }
 

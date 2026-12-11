@@ -56,7 +56,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests((reqests) -> reqests
                     .requestMatchers("/swagger-ui/index.html", "/delete").hasRole("ADMIN")
                     .requestMatchers(HttpMethod.DELETE, "/**").hasRole("ADMIN")
-                    .requestMatchers(HttpMethod.PATCH, "/users/edit/**", "/accounts/edit/**").hasRole("ADMIN")
+                    .requestMatchers(HttpMethod.PATCH, "/users/edit/**",
+                            "/accounts/edit/**", "/marketplaces/edit/**",
+                            "/categories/edit/**").hasAnyRole("ADMIN", "CREATOR")
+                    .requestMatchers(HttpMethod.PUT, "/**").hasRole("CREATOR")
                     .requestMatchers("/register", "/","/login", "/home", "/index", "/users/view", "/users/list").permitAll()
                     .requestMatchers("/**").authenticated()
                 )
@@ -76,7 +79,9 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.ignoringRequestMatchers("/rest/**"
                 , "/users/edit/**"
                 , "/accounts/edit/**"
-                , "/categories/edit/**"));
+                , "/categories/edit/**"
+                , "/marketplaces/edit/**"
+        ));
         return http.build();
     }
 }
