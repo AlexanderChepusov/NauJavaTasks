@@ -30,12 +30,12 @@ public class Operation {
     private Category category;
 
     //@ManyToOne()
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "account_id")  // имя колонки в БД
     private Account account;
 
     //@ManyToOne
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id")
     private User user;
 
@@ -43,7 +43,7 @@ public class Operation {
     private OffsetDateTime dateTime;
 
     //@ManyToOne
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "marketplace_id")
     private Marketplace marketplace;
 
