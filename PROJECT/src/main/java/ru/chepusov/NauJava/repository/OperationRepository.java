@@ -65,26 +65,13 @@ public interface OperationRepository extends CrudRepository<Operation, Long> {
     //подсчитывает количество операций у пользователя #id
     long countByUser_Id(long id);
 
-    /* Пробные методы для задания к лекции 4 по ДБ
-    List<Operation> findByAmountGreaterThan(double price);
-    List<Operation> findByAmountLessThan(double price);
-
-    //List<Category> findCategoryByUserIdOrderByCategory_Name(long id);
-
-    //    @Query("SELECT o FROM Operation  where o.category.name = :cat ")
-    //    List<Operation> findByCat(@Param("cat") String cat);
-*/
     //Попытка победить Hibernate... неудачная
     default List<Operation> findByCategoryName(String category) {
         if (category != null || !category.isEmpty()) {
             category =  category.substring(0, 1).toUpperCase() + category.substring(1);
         }
-        //System.out.println("Search in category " + category);
         return findByCategory_NameIgnoreCase(category);
     }
-
-
-
 
 }
 

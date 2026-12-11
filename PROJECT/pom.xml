@@ -145,6 +145,15 @@
 				<artifactId>spring-boot-maven-plugin</artifactId>
 				<version>4.1.1</version> <!-- Явно указываем версию -->
 			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-javadoc-plugin</artifactId>
+				<version>3.6.3</version> <!-- Рекомендуется указать версию -->
+				<configuration>
+					<!-- Вставьте сюда конфигурацию doclint -->
+					<doclint>all,-missing</doclint>
+				</configuration>
+			</plugin>
 		</plugins>
 	</build>
 

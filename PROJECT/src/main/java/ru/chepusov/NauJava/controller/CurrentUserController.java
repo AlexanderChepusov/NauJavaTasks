@@ -44,7 +44,6 @@ public class CurrentUserController {
         this.config = config;
     }
 
-
     @GetMapping("/profile")
     public String showProfile(@AuthenticationPrincipal User currentUser, Model model) {
         // currentUser уже содержит данные авторизованного пользователя
