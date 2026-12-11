@@ -27,8 +27,8 @@ public class Marketplace {
     @Override
     public String toString() {
         return "Supermarket " +
-                name +
-                ", address: " + address +
+                name + "(#" + id +
+                "), address: " + address +
                 ", works until " + workingTime;
     }
 

@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import ru.chepusov.NauJava.dto.PaymentDetail;
+import ru.chepusov.NauJava.entities.Marketplace;
 import ru.chepusov.NauJava.entities.Operation;
 import ru.chepusov.NauJava.repository.CategoryRepository;
 import ru.chepusov.NauJava.repository.OperationRepository;
@@ -82,6 +83,48 @@ public class PaymentAnalysisService {
         } else {
             return Collections.emptyList();
         }
+    }
+
+    /**
+     * Определяет любимый магазин пользователя.
+     * Подсчитывает, в каких супермаркетах было совершено
+     * больше всего покупок. Магазинов может быть
+     * больше 1, поэтому возвращается список.
+     *
+     * @param id    идентификатор пользователя
+     * @return      список любимых магазинов
+     */
+    public List<Marketplace> getFavoriteMarketplace(long id) {
+        List<Marketplace> result = new ArrayList<>();
+        List<Object[]> mps = opRep.findSortedMarketplaceForUser(id);
+        System.out.println(mps.size());
+        long n = countMostPopularMarketPlace(mps);
+        System.out.println(n);
+        for (int i = 0; i < n; i++) {
+            result.add((Marketplace)mps.get(i)[0]);
+        }
+        log.debug("Для пользователя #{} найдено {} любимых магазинов, куда он ходил {} раз.",
+                id, result.size(), mps.get(0)[0]);
+        return result;
+    }
+
+    private long countMostPopularMarketPlace(List<Object[]> list) {
+        long result = 0;
+        System.out.println(list.size());
+        if (list == null || list.isEmpty()) {
+            log.error("Пользователь не ходил в магазины.");
+            return 0l;
+        }
+        long i = 0;
+        for (Object[] x : list) {
+            if ((Long)x[1] >= i) {
+                result++;
+                i = (Long) x[1];
+            } else {
+                break;
+            }
+        }
+        return result;
     }
 
     //Возвращает разницу доходов и расходов
