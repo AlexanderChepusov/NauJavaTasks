@@ -172,7 +172,6 @@ public class OperationWebController {
         log.warn("FIL_OPERATION:: User#{} редактерует операцию №{}", user.getId(), id);
 
         if (!opRep.getUserOperationsIdList(user.getId()).contains(id)) {
-            System.out.println();
             log.error("#{} пытается исправить чужую операцию №{}!", user.getId(), id);
         }
 
