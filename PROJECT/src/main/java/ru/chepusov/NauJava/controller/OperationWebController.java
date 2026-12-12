@@ -3,8 +3,6 @@ package ru.chepusov.NauJava.controller;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -14,7 +12,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ru.chepusov.NauJava.config.Config;
 import ru.chepusov.NauJava.entities.Category;
 import ru.chepusov.NauJava.entities.Operation;
-import ru.chepusov.NauJava.entities.Role;
 import ru.chepusov.NauJava.entities.User;
 import ru.chepusov.NauJava.repository.OperationRepository;
 import ru.chepusov.NauJava.repository.UserRepository;
@@ -146,7 +143,7 @@ public class OperationWebController {
         model.addAttribute("accList", user.getAccounts());
         model.addAttribute("mpList", dps.prepareMarketplaces());
 
-        List<Operation> list = opRep.findByCategory_Name(category);
+        List<Operation> list = opRep.findByUser_IdAndCategory_NameIgnoreCase(user.getId(), category);
         Collections.sort(list, Comparator.comparing(Operation::getDateTime).reversed());
         log.debug("Нашли {} операций для категории {}", list.size(), category);
 

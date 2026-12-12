@@ -6,12 +6,9 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 import ru.chepusov.NauJava.entities.Account;
-import ru.chepusov.NauJava.entities.Category;
-import ru.chepusov.NauJava.entities.Marketplace;
 import ru.chepusov.NauJava.entities.Operation;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -34,7 +31,7 @@ public interface OperationRepository extends CrudRepository<Operation, Long> {
     }
     List<Operation> findByCategory_NameIgnoreCase(String name);
 
-    List<Operation> findByUserAndCategory_NameIgnoreCase(long userId, String category);
+    List<Operation> findByUser_IdAndCategory_NameIgnoreCase(long userId, String category);
 
     List<Operation> findByUser_IdAndCategory_NameIgnoreCaseAndType(long userId, String category, String type);
 
