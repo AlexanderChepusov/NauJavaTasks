@@ -1,5 +1,6 @@
 package ru.chepusov.NauJava.repository;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -59,6 +60,7 @@ public interface OperationRepository extends CrudRepository<Operation, Long> {
     @Query("select o.id from Operation o where o.user.id = :id")
     Set<Long> getUserOperationsIdList(@Param("id") long id);
 
+    @EntityGraph(attributePaths = {"account", "marketplace"})
     Optional<Operation> findByIdAndUser_Id(long opId, long userId);
 
     @Query("SELECT o FROM Operation o join o.category c where c.name = :cat ")

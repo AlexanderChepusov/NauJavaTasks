@@ -179,6 +179,10 @@ public class OperationWebController {
         Operation operation = opRep.findByIdAndUser_Id(id, user.getId()).orElse(new Operation());// findById(id).orElse(new Operation());
         //DEBUGSystem.out.println("Current DT = " + operation.getDateTime());
 
+//        if (operation.getId() != null && operation.getId() != 0) {
+//            redirectAttributes.addAttribute()
+//        }
+
         //устаканиваем вопросы со временем: если нет даты или редактирование недопустимо,
         //  то вставляем текущий момент времени
         if (operation.getDateTime() == null) {
