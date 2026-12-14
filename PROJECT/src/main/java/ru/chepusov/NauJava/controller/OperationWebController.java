@@ -249,8 +249,8 @@ public class OperationWebController {
         }
 
         Long opID = operation.getId();
-        if ((opID != null) && !opRep.getUserOperationsIdList(user.getAge()).contains(opID)) {
-            log.error("Пользователь {} изменяет чужую операцию №{}!", user.getLogin(), opID);
+        if ((opID != null) && !opRep.getUserOperationsIdList(user.getId()).contains(opID)) {
+            log.error("Пользователь {} #{} изменяет чужую операцию №{}!", user.getLogin(), user.getId(), opID);
         } else {
             OffsetDateTime odt = convertToODT(dt);
 
