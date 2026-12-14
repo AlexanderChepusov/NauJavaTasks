@@ -34,14 +34,4 @@ public class ErrorController {
         return AppException.create(e);
     }
 
-    @ExceptionHandler(UsernameNotFoundException.class)
-    //@ResponseBody
-    @ResponseStatus(HttpStatus.UNAUTHORIZED)
-    public String userNotFoundException(UsernameNotFoundException e) {
-        String message = e.getMessage();
-        return "registration";
-    }
-
-
-
 }

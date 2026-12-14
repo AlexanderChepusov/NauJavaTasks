@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>ru.chepusov</groupId>
 	<artifactId>NauJava</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>1.0</version>
 	<name/>
 	<description/>
 	<url/>
@@ -144,6 +144,15 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 				<version>4.1.1</version> <!-- Явно указываем версию -->
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-javadoc-plugin</artifactId>
+				<version>3.6.3</version> <!-- Рекомендуется указать версию -->
+				<configuration>
+					<!-- Вставьте сюда конфигурацию doclint -->
+					<doclint>all,-missing</doclint>
+				</configuration>
 			</plugin>
 		</plugins>
 	</build>

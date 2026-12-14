@@ -88,7 +88,7 @@ public class SavingsAnalysisService {
      * @param id идентификатор текущего авторизованного пользователя
      * @param catName имя обрабатываемой категории
      * @return объект анализа накоплений по выбранному направлению
-     * @throws Exception, если выполнение запросов завершилось неудачей
+     * @throws Exception если выполнение запросов завершилось неудачей
      */
 
     public SavingDetail fillSavingData(long id, String catName) throws Exception {

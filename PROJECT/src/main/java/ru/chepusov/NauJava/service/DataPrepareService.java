@@ -43,13 +43,13 @@ public class DataPrepareService {
 
     //Формирует список доступных магазинов для записи новой операции
     public List<Marketplace> prepareMarketplaces() {
-        return StreamSupport.stream(mpRep.findAll().spliterator(), false).toList();
+        return StreamSupport.stream(mpRep.findAllByOrderById().spliterator(), false).toList();
     }
-        public List<Account> getUserAccounts(Long id) {
-            System.out.println("Собираем счета по ID)))");
-            System.out.println("ID = " + id);
-            List<Account> list = accRep.findByUserId(id); //.orElse(Collections.emptyList());
-            System.out.println("Found: " + list.size());
+
+    //Формирует список счетов пользователя
+    public List<Account> getUserAccounts(Long id) {
+        List<Account> list = accRep.findByUser_IdOrderByIdAsc(id); //.orElse(Collections.emptyList());
+        log.debug("У пользователя #{} найдено {} счетов.", id, list.size());
         return list;
     }
 
@@ -66,7 +66,7 @@ public class DataPrepareService {
      *
      * </p>
      * @param name название новой категории (обязательный параметр!)
-     * @param percentage процент кэшбека или ставка вклада при накоплении
+     * @param percentage процент кэшбека или ставка вклада при накоплении (будет применяться в следующих версиях)
      * @param type тип категории: доходная, расходная или для накопления (несет только справочную информацию)
      * @return объект {@code Category}, основанный на введенных данных
      */

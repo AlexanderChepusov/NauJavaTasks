@@ -4,10 +4,13 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import ru.chepusov.NauJava.config.Config;
 import ru.chepusov.NauJava.entities.Account;
+import ru.chepusov.NauJava.entities.Marketplace;
 import ru.chepusov.NauJava.entities.Role;
 import ru.chepusov.NauJava.entities.User;
 import ru.chepusov.NauJava.repository.AccountRepository;
@@ -24,7 +27,8 @@ import java.util.Map;
  * <p>
  *     Предназначен для редактирования счетов пользователей.
  *     Позволяет редактировать данные счетов пользователя:
- *     менять название, тип и срок действия.
+ *     менять название, тип и срок действия - а также
+ *     удалять счета.
  *     Этих инструментов нет в web-интерфейсе.
  * </p>
  */
@@ -53,7 +57,7 @@ public class AccountsRestController {
      */
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}")
-    public Account editUser(@PathVariable long id, @RequestBody Map<String, Object> updates) throws Exception {
+    public Account editAccount(@PathVariable long id, @RequestBody Map<String, Object> updates) throws Exception {
         Account acc = accRep.findById(id).orElse(null);
         if (acc == null ) {
             log.error("Счет №{} не найден.", id);
@@ -80,6 +84,38 @@ public class AccountsRestController {
         log.info("Счет {} будет изменен на {}", acc.getId(), acc);
         return accRep.save(acc);
     }
+
+    /**
+     * Удаляет счет по id.
+     * Если такового нету, то выбрасывает исключение.
+     * !Функция будет реализована в последующих версиях!
+     *
+     * @param id    идентификатор удаляемого счета
+     * @param user  авторизованный пользователь
+     * @return      удаленный счет
+     * @throws Exception если счета с таким {@code id} нет
+     */
+
+    /*
+
+    Удаление пока не реализовано, т.к. существуют связи с пользователями
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/delete/{id}")
+    @Transactional
+    public Account deleteAccount(@PathVariable long id
+            , @AuthenticationPrincipal User user) throws Exception {
+        Account acc = accRep.findById(id).orElse(null);
+        if (acc == null ) {
+            throw new Exception("Такого магазина нет.");
+        }
+        accRep.delete(acc);
+        accRep.deleteById(id);
+        log.warn("{} удалил счет {}", user.getLogin(), acc);
+        return acc;
+    }
+
+     */
 
 }
 

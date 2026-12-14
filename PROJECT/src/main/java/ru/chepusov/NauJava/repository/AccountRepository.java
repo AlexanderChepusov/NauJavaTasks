@@ -18,10 +18,9 @@ import java.util.Optional;
 
 @RepositoryRestResource
 public interface AccountRepository extends CrudRepository<Account, Long> {
-    @Query("select a from Account a where id = ?1")
+    @Query("select a from Account a where a.id = ?1")
     Optional<Account> findById(Long id);
 
-    List<Account> findByUserId(Long id);
+    List<Account> findByUser_IdOrderByIdAsc(Long id);
 
-    //List<Account> findAll();
 }

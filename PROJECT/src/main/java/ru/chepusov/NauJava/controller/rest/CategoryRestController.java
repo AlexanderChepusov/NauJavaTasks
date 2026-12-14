@@ -38,8 +38,10 @@ public class CategoryRestController {
 
     /**
      * Удаляет категоирю по ее названию.
+     * Доступно только администраторам.
      *
      * @param cat название категории
+     * @param user авторизованный пользователь
      * @return объект удаленной категории
      */
     @PreAuthorize("hasRole('ADMIN')")

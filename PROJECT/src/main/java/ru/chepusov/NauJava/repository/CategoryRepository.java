@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.chepusov.NauJava.entities.Category;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Репозиторий для категорий.
@@ -17,10 +18,8 @@ import java.util.List;
 public interface CategoryRepository extends CrudRepository<Category, Integer> {
     Category findByName(String name);
 
-    //List<Category> findByPercentageLessThanAndPercentageGreaterThan(int less, int more);
-
     default void addNewCategory(String name, int perc, String type) {
-        Category result = new Category(name, perc, type);
+        Category result = new Category(name.toLowerCase(Locale.ROOT), perc, type);
         save(result);
     }
 

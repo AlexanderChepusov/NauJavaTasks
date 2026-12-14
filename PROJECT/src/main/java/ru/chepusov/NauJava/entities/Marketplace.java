@@ -10,6 +10,10 @@ import jakarta.persistence.*;
  * - адрес магазина,
  * - время работы.
  * </p>
+ * <p>
+ *     Используется для определения самого "популярного" магазина
+ *     на основании количества покупок.
+ * </p>
  */
 @Entity
 @Table(name = "marketplaces")
@@ -22,8 +26,8 @@ public class Marketplace {
     @Override
     public String toString() {
         return "Supermarket " +
-                name +
-                ", address: " + address +
+                name + "(#" + id +
+                "), address: " + address +
                 ", works until " + workingTime;
     }
 

@@ -1,14 +1,17 @@
 package ru.chepusov.NauJava.repository;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 import ru.chepusov.NauJava.entities.Account;
 import ru.chepusov.NauJava.entities.Category;
+import ru.chepusov.NauJava.entities.Marketplace;
 import ru.chepusov.NauJava.entities.Operation;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -57,6 +60,7 @@ public interface OperationRepository extends CrudRepository<Operation, Long> {
     @Query("select o.id from Operation o where o.user.id = :id")
     Set<Long> getUserOperationsIdList(@Param("id") long id);
 
+    @EntityGraph(attributePaths = {"account", "marketplace"})
     Optional<Operation> findByIdAndUser_Id(long opId, long userId);
 
     @Query("SELECT o FROM Operation o join o.category c where c.name = :cat ")
@@ -65,26 +69,20 @@ public interface OperationRepository extends CrudRepository<Operation, Long> {
     //подсчитывает количество операций у пользователя #id
     long countByUser_Id(long id);
 
-    /* Пробные методы для задания к лекции 4 по ДБ
-    List<Operation> findByAmountGreaterThan(double price);
-    List<Operation> findByAmountLessThan(double price);
+    //
+    @Query("select o.marketplace, count(o) as num from Operation o where o.user.id = :id and o.type='payment' group by o.marketplace order by num desc")
+    List<Object[]> findSortedMarketplaceForUser(@Param("id") long id);
 
-    //List<Category> findCategoryByUserIdOrderByCategory_Name(long id);
+    //Подсчитывает количество покупок пользователя в данном магазине
+    long countOperationByUser_IdAndMarketplace_IdAndType(long uid, long mid, String type);
 
-    //    @Query("SELECT o FROM Operation  where o.category.name = :cat ")
-    //    List<Operation> findByCat(@Param("cat") String cat);
-*/
     //Попытка победить Hibernate... неудачная
     default List<Operation> findByCategoryName(String category) {
         if (category != null || !category.isEmpty()) {
             category =  category.substring(0, 1).toUpperCase() + category.substring(1);
         }
-        //System.out.println("Search in category " + category);
         return findByCategory_NameIgnoreCase(category);
     }
-
-
-
 
 }
 

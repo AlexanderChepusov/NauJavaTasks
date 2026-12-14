@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import ru.chepusov.NauJava.dto.PaymentDetail;
+import ru.chepusov.NauJava.entities.Marketplace;
 import ru.chepusov.NauJava.entities.Operation;
 import ru.chepusov.NauJava.repository.CategoryRepository;
 import ru.chepusov.NauJava.repository.OperationRepository;
@@ -82,6 +83,66 @@ public class PaymentAnalysisService {
         } else {
             return Collections.emptyList();
         }
+    }
+
+    /**
+     * Определяет любимые магазины пользователя.
+     * Подсчитывает, в каких супермаркетах было совершено
+     * больше всего покупок. Магазинов может быть
+     * больше 1, поэтому возвращается список. Если
+     * покупок не было, то возвращается пустой список.
+     *
+     * @param id    идентификатор пользователя
+     * @return      список любимых магазинов
+     */
+    public List<Marketplace> getFavoriteMarketplace(long id) {
+        List<Object[]> mps = opRep.findSortedMarketplaceForUser(id);
+        if (mps.size() == 0) {
+            return Collections.emptyList();
+        }
+        List<Marketplace> result = new ArrayList<>();
+        long n = countMostPopularMarketPlace(mps);
+        for (int i = 0; i < n; i++) {
+            result.add((Marketplace)mps.get(i)[0]);
+        }
+        log.debug("Для пользователя #{} найдено {} любимых магазинов, куда он ходил {} раз.",
+                id, result.size(), mps.get(0)[0]);
+        return result;
+    }
+
+    /**
+     * Опредлеяет количество самых популярных магазинов.
+     *
+     * @param list  набор массивов, где [0] - магазин {@code MarketPlace}, а [1] - количество покупок в нем
+     * @return      количество самых популярных магазинов
+     */
+    private long countMostPopularMarketPlace(List<Object[]> list) {
+        long result = 0;
+        if (list == null || list.isEmpty()) {
+            log.error("Пользователь не ходил в магазины.");
+            return 0l;
+        }
+        long i = 0;
+        for (Object[] x : list) {
+            if ((Long)x[1] >= i) {
+                result++;
+                i = (Long) x[1];
+            } else {
+                break;
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Подсчитывает количество покупок в любимом магазине.
+     *
+     * @param id    идентификатор пользователя
+     * @param mp    любимый магазин
+     * @return      количество покупок в любимом магазине
+     */
+    public long countPurchasesInFavoriteMarketplace(long id, Marketplace mp) {
+        return opRep.countOperationByUser_IdAndMarketplace_IdAndType(id, mp.getId(), "payment");
     }
 
     //Возвращает разницу доходов и расходов
