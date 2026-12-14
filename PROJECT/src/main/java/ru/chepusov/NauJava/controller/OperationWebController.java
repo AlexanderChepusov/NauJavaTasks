@@ -214,23 +214,28 @@ public class OperationWebController {
     public String addNewOperation(@AuthenticationPrincipal User user, Model model
             , @ModelAttribute Operation operation, @RequestParam String caty,
                                   @RequestParam String dt) {
-        OffsetDateTime odt = convertToODT(dt);
+        Long opID = operation.getId();
+        if ((opID != null) && !opRep.getUserOperationsIdList(user.getAge()).contains(opID)) {
+            log.error("Пользователь {} изменяет чужую операцию №{}!", user.getLogin(), opID);
+        } else {
+            OffsetDateTime odt = convertToODT(dt);
 
-        operation.setDateTime(odt);
-        operation.setUser(user);
-        operation.setCategory(dps.getCategoryByName(caty));
+            operation.setDateTime(odt);
+            operation.setUser(user);
+            operation.setCategory(dps.getCategoryByName(caty));
 
-        opRep.save(operation);
-        log.info("Добавлена операция {}", operation);
+            opRep.save(operation);
+            log.info("Добавлена операция {}", operation);
 
-        model.addAttribute("catList", dps.prepareCategories());
-        model.addAttribute("accList", user.getAccounts()); //dps.getUserAccounts(user.getId()));
-        model.addAttribute("mpList", dps.prepareMarketplaces());
+            model.addAttribute("catList", dps.prepareCategories());
+            model.addAttribute("accList", user.getAccounts()); //dps.getUserAccounts(user.getId()));
+            model.addAttribute("mpList", dps.prepareMarketplaces());
 
-        List<Operation> list = opRep.findByUserId(user.getId());
-        Collections.sort(list, Comparator.comparing(Operation::getDateTime).reversed());
-        model.addAttribute("operation", new Operation());
-        model.addAttribute("operations", list);
+            List<Operation> list = opRep.findByUserId(user.getId());
+            Collections.sort(list, Comparator.comparing(Operation::getDateTime).reversed());
+            model.addAttribute("operation", new Operation());
+            model.addAttribute("operations", list);
+        }
         return "redirect:/operations/" + user.getId();
     }
 

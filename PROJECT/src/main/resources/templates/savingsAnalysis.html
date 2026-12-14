@@ -17,10 +17,10 @@
     <tr>
             <th th:each="saving : ${savingsList}" >
                 <b><span th:text="${saving.categoryName}" style="color: white; background-color: #92c0e3; padding: 1px 4px;">Категория</span></b><br>
-                <span th:text="|TOTAL: $${saving.summ}|">Сумма</span><br>
+                <span th:text="|TOTAL: ${saving.summ}|">Сумма</span><br>
                 <br>
                 <div align="left" th:each="acc : ${saving.accountsSavings}"
-                    th:text="|${acc.key.presentAccount} has $${acc.value}|"></div><br>
+                    th:text="|${acc.key.presentAccount} has ${acc.value}|"></div><br>
             </th>
     </tr>
 </table>

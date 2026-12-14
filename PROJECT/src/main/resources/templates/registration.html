@@ -6,9 +6,9 @@
 </head>
 <body>
 <h1>Добро пожаловать в систему регистрации FINAL!)</h1>
-<br>
+
 <h2>Введите свои данные</h2>
-<br><br>
+
 <form th:object="${user}" method="post" th:action = "@{/register}" id="registerForm">
     <!--Введите уникальный логин:-->
     <label for="login">Login </label>
@@ -27,9 +27,8 @@
     <input type="text" th:field="*{lastName}" name = "lastName" id = "lastName" placeholder="Фамилия"/><br>
 
     <label for="age">Введите возраст </label>
-    <input type="number" th:field="*{age}" placeholder="Возраст"/><br>    <!--name = "age" id = "age" -->
+    <input type="number" th:field="*{age}" placeholder="Возраст"/><br>
 
-    <!--Введите возраст: <input type="text" th:field="*{age}" value = "Возраст"/><br>-->
     <button type="submit">Создать</button>
 </form>
 
