@@ -1,6 +1,8 @@
 package ru.chepusov.NauJava.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Locale;
@@ -25,6 +27,7 @@ public class Category {
      * а старую удалить (для этого реализован REST-интерфейс).
      */
     @Id
+    @NotBlank(message = "Введите название категории!")
     private String name;
 
     /**

@@ -1,6 +1,8 @@
 package ru.chepusov.NauJava.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 import java.time.OffsetDateTime;
 
@@ -25,6 +27,8 @@ public class Operation {
     private String type;
 
     @Column
+    @NotNull(message = "Сумма обязательна")
+    @Positive(message = "Сумма должна быть больше нуля")
     private Double amount;
 
     @ManyToOne

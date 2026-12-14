@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ошибка!</title>
+    <h1>
+        <span th:style="'color: red;'" th:text = "${errorMessage}">Какая-то ошибка...</span>
+    </h1>
+</head>
+<body>
+    <form th:object="${currentUser}" th:action="@{/operations/{id}(id=${currentUser.id})}" method="get">
+        <button type="submit">Перейти к списку операций</button>
+    </form>
+    <br>
+</body>
+
+<footer>
+    <p>
+    <table>
+        <tr>
+            <!--Выход и прочая навигация-->
+            <td>
+                <form th:action="@{/home}" method="get">
+                    <button type="submit">Домой</button>
+                </form><br>
+            </td>
+
+            <td>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit">Выйти</button>
+                </form><br>
+            </td>
+        </tr>
+    </table>
+    </p>
+</footer>
+</body>
+</html>

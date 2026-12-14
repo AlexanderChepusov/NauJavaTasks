@@ -3,6 +3,7 @@ package ru.chepusov.NauJava.entities;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import org.hibernate.annotations.ColumnTransformer;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -42,6 +43,7 @@ public class User implements UserDetails {
     @Column
     private Integer age;
 
+    @NotBlank(message = "Логин - обязательный идентификатор!")
     @Column(unique = true)
     private String login;
 

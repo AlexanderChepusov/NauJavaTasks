@@ -1,6 +1,7 @@
 package ru.chepusov.NauJava.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -9,6 +10,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.Errors;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ru.chepusov.NauJava.config.Config;
@@ -20,6 +23,7 @@ import ru.chepusov.NauJava.repository.OperationRepository;
 import ru.chepusov.NauJava.repository.UserRepository;
 import ru.chepusov.NauJava.service.DataPrepareService;
 
+import javax.naming.Binding;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -160,15 +164,35 @@ public class OperationWebController {
      * Если введен корректный {@code id} операции, то из БД будут
      * вставлены данные для соответствующей записи. Если операция
      * не принадлежит текущему пользователю, то будут вставлены
-     * значения по умолчанию и текущие дата-время.
+     * значения по умолчанию и текущие дата-время. Если введен
+     * некорректный идентификатор операции, пользователь будет
+     * перенаправлен на страницу ошибки.
      *
      * @param user авторизованный пользователь({@code User})
-     * @param id идентификатор редактируемой операции
+     * @param sid идентификатор редактируемой операции из формы в виде строки
      * @param redirectAttributes объект из Spring MVC для передачи данных посредством redirect'а
+     * @param model модель Spring MVC
      * @return
      */
     @PostMapping("/fillOperation")
-    public  String fillOperationData(@AuthenticationPrincipal User user , @RequestParam("opID") long id, RedirectAttributes redirectAttributes) {
+    public  String fillOperationData(@AuthenticationPrincipal User user
+            , @Valid @RequestParam(value = "opID", required = false) String sid//, Errors errors
+            , RedirectAttributes redirectAttributes, Model model) {
+        if (sid == null || sid.isBlank()) {
+            log.error("При редактировании операции не введена сумма!");
+            model.addAttribute("errorMessage", "Не введен ID операции для редактирования!");
+            return "error";
+        }
+
+        long id;
+        try {
+            id = Long.parseLong(sid);
+        } catch (Exception e) {
+            log.error("Введенно совершенно некорректное значение идентификатора операции для редактирования");
+            model.addAttribute("errorMessage", "Вместо ID редактируемнной операции - не число!");
+            return "error";
+        }
+
         log.warn("FIL_OPERATION:: User#{} редактерует операцию №{}", user.getId(), id);
 
         if (!opRep.getUserOperationsIdList(user.getId()).contains(id)) {
@@ -202,6 +226,8 @@ public class OperationWebController {
      * и помещаем ее в БД.
      * С учетом созданной операции для модели формируется
      * новый их список, отсортированный по новизне.
+     * Если не введена сумма операции (обязательный параметр),
+     * то пользователь будет перенаправлен на страницу с ошибкой.
      *
      * @param user авторизованный пользователь({@code User})
      * @param model модель в Spring MVC
@@ -212,8 +238,16 @@ public class OperationWebController {
      */
     @PostMapping("/new")
     public String addNewOperation(@AuthenticationPrincipal User user, Model model
-            , @ModelAttribute Operation operation, @RequestParam String caty,
-                                  @RequestParam String dt) {
+            , @Valid @ModelAttribute Operation operation, Errors errors //, BindingResult br
+            , @RequestParam String caty, @RequestParam String dt) {
+        if (errors.hasErrors()) {
+            log.error("При создании операции введена неверная сумма: {}!"
+                    , operation.getAmount());
+            model.addAttribute("errorMessage",
+                    "Введена некорректная сумма операции: " + operation.getAmount() + "!");
+            return "error";
+        }
+
         Long opID = operation.getId();
         if ((opID != null) && !opRep.getUserOperationsIdList(user.getAge()).contains(opID)) {
             log.error("Пользователь {} изменяет чужую операцию №{}!", user.getLogin(), opID);
