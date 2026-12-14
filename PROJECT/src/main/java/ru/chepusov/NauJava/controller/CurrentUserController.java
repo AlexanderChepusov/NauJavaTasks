@@ -1,5 +1,6 @@
 package ru.chepusov.NauJava.controller;
 
+import jakarta.validation.Valid;
 import org.bouncycastle.crypto.engines.EthereumIESEngine;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,6 +9,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.Errors;
 import org.springframework.web.bind.annotation.*;
 import ru.chepusov.NauJava.config.Config;
 import ru.chepusov.NauJava.entities.Account;
@@ -54,11 +56,20 @@ public class CurrentUserController {
     }
 
     @PostMapping("/newAccount")
-    public String createAccountForUser(@ModelAttribute Account acc, @RequestParam String expDate) {
+    public String createAccountForUser(@Valid @ModelAttribute Account acc, Errors errors, @RequestParam String expDate, Model model) {
+        if (errors.hasErrors()) {
+            log.error("Не введено название счета");
+            model.addAttribute("errorMessage", "Введите название счета!");
+            return "error";
+        }
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
         if (auth != null && auth.isAuthenticated() && !(auth.getPrincipal() instanceof String)) {
             //Обрабатываем дату-время
+            if (expDate.isBlank()) {
+                log.warn("Не введен срок действия карты - будет по умолчанию 1 января 2100 года.");
+                expDate = "2100-01-01"; //заглушка, чтобы не падало из-за пустой даты
+            }
             LocalDateTime localDate = LocalDate.parse(expDate).atStartOfDay();
             // Добавляем часовой пояс (например, +05:00 Екатеринбург) или берем из конфигурационного файла
             ZoneOffset offset = ZoneOffset.ofHours(config.getTimeZone());
@@ -66,6 +77,7 @@ public class CurrentUserController {
             OffsetDateTime offsetDateTime = OffsetDateTime.of(localDate, offset);
             acc.setUser((User)auth.getPrincipal());
             acc.setExpirationDate(offsetDateTime);
+            log.warn("Пользователь {} создает счет.", acc.getUser().getLogin());
             accRep.save(acc);
             log.info("{} #{} добавил счет {}", ((User) auth.getPrincipal()).getLogin(), ((User) auth.getPrincipal()).getId(), acc);
             return "redirect:/profile";
