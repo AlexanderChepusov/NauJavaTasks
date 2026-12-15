@@ -1,0 +1,8 @@
+ru.chepusov.NauJava
+ru.chepusov.NauJava.config
+ru.chepusov.NauJava.controller
+ru.chepusov.NauJava.controller.rest
+ru.chepusov.NauJava.dto
+ru.chepusov.NauJava.entities
+ru.chepusov.NauJava.repository
+ru.chepusov.NauJava.service
