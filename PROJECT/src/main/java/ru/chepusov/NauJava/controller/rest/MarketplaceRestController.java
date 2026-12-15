@@ -3,7 +3,6 @@ package ru.chepusov.NauJava.controller.rest;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springdoc.core.converters.models.PageableAsQueryParam;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -13,7 +12,6 @@ import ru.chepusov.NauJava.entities.User;
 import ru.chepusov.NauJava.repository.MarketplaceRepository;
 
 import java.util.Map;
-import java.util.concurrent.ExecutionException;
 
 /**
  * REST-контроллер для магазинов.
@@ -30,12 +28,12 @@ import java.util.concurrent.ExecutionException;
 @RequestMapping(path="/marketplaces/edit", produces="application/json")
 //@CrossOrigin(origins={"http://localhos:8080", "http://anotherSite.com"})
 @Tag(name = "Магазины")
-public class MarkeplaceRestController {
+public class MarketplaceRestController {
     private final MarketplaceRepository mpRep;
 
-    private static final Logger log = LoggerFactory.getLogger(MarkeplaceRestController.class);
+    private static final Logger log = LoggerFactory.getLogger(MarketplaceRestController.class);
 
-    public MarkeplaceRestController(MarketplaceRepository mpRep) {
+    public MarketplaceRestController(MarketplaceRepository mpRep) {
         this.mpRep = mpRep;
     }
 
