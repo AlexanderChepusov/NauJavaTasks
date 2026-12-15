@@ -20,13 +20,14 @@
 
 
 
-<a href = "/users/view">См. список пользователей</a> <br>
-<a th:if = "${currentUser == null}"  href = "/login">Войти в систему</a> <br>
-<a th:if = "${currentUser == null}" href = "/register">Зарегистрироваться в системе</a> <br><br>
-<a href = "/profile">Данные о текущем пользователе</a> <br><br>
+<a href = "/users/view">Просмотреть список пользователей</a><br>
+<a th:if = "${currentUser == null}"  href = "/login">Войти в систему<br></a>
+<a th:if = "${currentUser == null}" href = "/register">Зарегистрироваться в системе<br></a>
+<a th:if = "${currentUser != null}" href = "/profile">Данные о текущем пользователе<br></a>
+<a th:if = "${currentUser != null}" href = "/operations">Операции пользователя<br></a>
 
 <form th:action="@{/logout}" method="post">
-    <button type="submit">Выйти</button>
+    <button th:if = "${currentUser != null}" type="submit">Выйти</button>
 </form>
 
 

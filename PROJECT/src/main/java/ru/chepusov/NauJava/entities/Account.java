@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import jakarta.persistence.Entity;
+import jakarta.validation.constraints.NotBlank;
 
 import java.time.OffsetDateTime;
 
@@ -25,6 +26,7 @@ public class Account {
     private Long id;
 
     @Column
+    @NotBlank
     private String name;
 
     @Column
@@ -53,6 +55,7 @@ public class Account {
     public void setId(Long id) {
         this.id = id;
     }
+
 
     public String getName() {
         return name;

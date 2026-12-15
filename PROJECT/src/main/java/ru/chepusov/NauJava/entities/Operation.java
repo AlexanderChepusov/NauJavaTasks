@@ -1,6 +1,8 @@
 package ru.chepusov.NauJava.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 import java.time.OffsetDateTime;
 
@@ -10,8 +12,7 @@ import java.time.OffsetDateTime;
  * Сущность связана с основной таблицей для анализа - с набором операций пользователя.
  * Каждая операция прявязана к конкретному пользователю, банковскому счету и магазину.
  * Со всеми этими сущностями реализована связь "Многие-к-одному".
- * Чтобы при LAZY не падало во время редактирвоания операции (fillOperation)
- * добавлена аннотация @EntityGraph к соответствующему методу.
+ *
  * </p>
  */
 @Entity
@@ -20,12 +21,14 @@ public class Operation {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private Long id;
 
     @Column
     private String type;
 
     @Column
+    @NotNull(message = "Сумма обязательна")
+    @Positive(message = "Сумма должна быть больше нуля")
     private Double amount;
 
     @ManyToOne
@@ -50,11 +53,11 @@ public class Operation {
     @JoinColumn(name = "marketplace_id")
     private Marketplace marketplace;
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
