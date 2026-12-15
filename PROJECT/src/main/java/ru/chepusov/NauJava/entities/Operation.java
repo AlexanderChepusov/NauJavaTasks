@@ -28,7 +28,6 @@ public class Operation {
 
     @Column
     @NotNull(message = "Сумма обязательна")
-    @Positive(message = "Сумма должна быть больше нуля")
     private Double amount;
 
     @ManyToOne

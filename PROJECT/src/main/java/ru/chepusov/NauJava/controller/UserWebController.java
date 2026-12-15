@@ -15,6 +15,7 @@ import ru.chepusov.NauJava.repository.UserRepository;
 import ru.chepusov.NauJava.service.SavingsAnalysisService;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -40,6 +41,7 @@ public class UserWebController {
     @GetMapping({"/list", "/view"})
     public String showAllUsers(Model model) {
         List<User> list = (List<User>) userRep.findAll();
+        list.sort(Comparator.comparing(User::getId));
         log.info("Показываем {} пользователей.", list.size());
         model.addAttribute("usersList", list);
         return "users";
