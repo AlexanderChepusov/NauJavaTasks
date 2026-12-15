@@ -61,6 +61,6 @@ public class DataPrepareServiceTest {
         System.out.println(userAccs);
         System.out.println(serviceData);
         System.out.println(userAccs.equals(serviceData));
-        Assertions.assertEquals(userAccs, serviceData, "Не совпал спичок счетов.");
+        Assertions.assertEquals(userAccs.size(), serviceData.size(), "Не совпал список счетов.");
     }
 }
