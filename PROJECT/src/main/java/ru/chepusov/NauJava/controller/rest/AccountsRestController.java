@@ -107,11 +107,10 @@ public class AccountsRestController {
             , @AuthenticationPrincipal User user) throws Exception {
         Account acc = accRep.findById(id).orElse(null);
         if (acc == null ) {
-            throw new Exception("Такого магазина нет.");
+            throw new Exception("Такого счета нет.");
         }
         dps.prepareForAccountDeletion(acc);
         accRep.delete(acc);
-        //accRep.deleteById(id);
         log.warn("{} удалил счет {}", user.getLogin(), acc);
         return acc;
     }

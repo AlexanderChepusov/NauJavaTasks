@@ -27,17 +27,14 @@ public class DataPrepareService {
 
     private final OperationRepository opRep;
 
-    private final UserRepository userRep;
-
     private static final Logger log = LoggerFactory.getLogger(PaymentAnalysisService.class);
 
 
     public DataPrepareService(CategoryRepository catRep, MarketplaceRepository mpRep
-            , AccountRepository accRep, UserRepository userRep, OperationRepository opRep) {
+            , AccountRepository accRep, OperationRepository opRep) {
         this.catRep = catRep;
         this.mpRep = mpRep;
         this.accRep = accRep;
-        this.userRep = userRep;
         this.opRep = opRep;
     }
 
@@ -110,7 +107,7 @@ public class DataPrepareService {
      *     связан данный счет, а также удаляет из списка счетов пользователя.
      * </p>
      *
-     * @param acc Удаляемый осчет
+     * @param acc Удаляемый счет
      */
     public void prepareForAccountDeletion(Account acc) {
         if (acc == null) {
@@ -118,13 +115,14 @@ public class DataPrepareService {
         }
         long n = opRep.setNullForAccount(acc);
         log.info("Обнулены {} операций со счетом {}", n, acc);
+
         User user = acc.getUser();
-        List<Account> accList = user.getAccounts();
-        accList.remove(acc);
-        user.setAccounts(accList);
-        log.info("Упользователя {} удален счет {}.", user, acc);
-        //userRep.save(user);
-        //log.info("Измененния по пользователю {} занесены в базу.", user);
+        acc.setUser(null);
+
+//        List<Account> accList = user.getAccounts();
+//        accList.remove(acc);
+//        user.setAccounts(accList);
+        log.info("У пользователя {} удален счет {}.", "user", acc);
     }
 
 }
