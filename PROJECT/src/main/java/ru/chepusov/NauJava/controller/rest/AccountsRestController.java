@@ -100,10 +100,6 @@ public class AccountsRestController {
      * @throws Exception если счета с таким {@code id} нет
      */
 
-    /*
-
-    Удаление пока не реализовано, т.к. существуют связи с пользователями
-*/
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/delete/{id}")
     @Transactional
