@@ -6,9 +6,11 @@ import org.springframework.stereotype.Service;
 import ru.chepusov.NauJava.entities.Account;
 import ru.chepusov.NauJava.entities.Category;
 import ru.chepusov.NauJava.entities.Marketplace;
+import ru.chepusov.NauJava.entities.User;
 import ru.chepusov.NauJava.repository.AccountRepository;
 import ru.chepusov.NauJava.repository.CategoryRepository;
 import ru.chepusov.NauJava.repository.MarketplaceRepository;
+import ru.chepusov.NauJava.repository.OperationRepository;
 
 import java.util.List;
 import java.util.stream.StreamSupport;
@@ -26,13 +28,16 @@ public class DataPrepareService {
     private final MarketplaceRepository mpRep;
     private final AccountRepository accRep;
 
+    private final OperationRepository opRep;
+
     private static final Logger log = LoggerFactory.getLogger(PaymentAnalysisService.class);
 
 
-    public DataPrepareService(CategoryRepository catRep, MarketplaceRepository mpRep, AccountRepository accRep) {
+    public DataPrepareService(CategoryRepository catRep, MarketplaceRepository mpRep, AccountRepository accRep, OperationRepository opRep) {
         this.catRep = catRep;
         this.mpRep = mpRep;
         this.accRep = accRep;
+        this.opRep = opRep;
     }
 
     //Собирает все категории для формирования списка выбора при записи новой операции
@@ -96,5 +101,30 @@ public class DataPrepareService {
         }
 
     }
+
+    /**
+     * Подготавливает данные для удаления акааунта по его ID.
+     * <p>
+     *     В операции об'null'яет счет в операциях, с которыми
+     *     связан данный счет, а также разрывает связь с пользователем.
+     * </p>
+     *
+     * @param acc Удаляемый счет
+     */
+    public void prepareForAccountDeletion(Account acc) {
+        if (acc == null) {
+            log.error("Удаляется null-счет...");
+        }
+        long n = opRep.setNullForAccount(acc);
+        log.info("Обнулены {} операций со счетом {}", n, acc);
+
+        User user = acc.getUser();
+        acc.setUser(null);
+//        List<Account> accList = user.getAccounts();
+//        accList.remove(acc);
+//        user.setAccounts(accList);
+        log.info("У пользователя {} удален счет {}.", "user", acc);
+    }
+
 
 }
