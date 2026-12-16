@@ -1,10 +1,12 @@
 package ru.chepusov.NauJava.repository;
 
 import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
+import org.springframework.transaction.annotation.Transactional;
 import ru.chepusov.NauJava.entities.Account;
 import ru.chepusov.NauJava.entities.Category;
 import ru.chepusov.NauJava.entities.Marketplace;
@@ -87,6 +89,11 @@ public interface OperationRepository extends CrudRepository<Operation, Long> {
         }
         return findByCategory_NameIgnoreCase(category);
     }
+
+    @Modifying(clearAutomatically = true)
+    @Transactional
+    @Query("update Operation o set o.account = null where o.account = :acc")
+    long setNullForAccount(@Param("acc") Account acc);
 
 }
 

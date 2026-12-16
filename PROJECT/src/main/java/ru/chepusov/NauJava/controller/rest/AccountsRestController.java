@@ -15,6 +15,7 @@ import ru.chepusov.NauJava.entities.Role;
 import ru.chepusov.NauJava.entities.User;
 import ru.chepusov.NauJava.repository.AccountRepository;
 import ru.chepusov.NauJava.repository.UserRepository;
+import ru.chepusov.NauJava.service.DataPrepareService;
 
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
@@ -39,11 +40,14 @@ import java.util.Map;
 public class AccountsRestController {
     private final AccountRepository accRep;
     private final Config config;
+
+    private final DataPrepareService dps;
     private static final Logger log = LoggerFactory.getLogger(UserRestController.class);
 
-    public AccountsRestController(AccountRepository accRep, Config config) {
+    public AccountsRestController(AccountRepository accRep, Config config, DataPrepareService dps) {
         this.accRep = accRep;
         this.config = config;
+        this.dps = dps;
     }
 
     /**
@@ -99,7 +103,7 @@ public class AccountsRestController {
     /*
 
     Удаление пока не реализовано, т.к. существуют связи с пользователями
-
+*/
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/delete/{id}")
     @Transactional
@@ -109,13 +113,14 @@ public class AccountsRestController {
         if (acc == null ) {
             throw new Exception("Такого магазина нет.");
         }
+        dps.prepareForAccountDeletion(acc);
         accRep.delete(acc);
-        accRep.deleteById(id);
+        //accRep.deleteById(id);
         log.warn("{} удалил счет {}", user.getLogin(), acc);
         return acc;
     }
 
-     */
+
 
 }
 
